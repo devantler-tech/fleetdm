@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key>
+      <string>com.apple.MCX</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>PayloadIdentifier</key>
+      <string>tech.devantler.energy-settings.energy</string>
+      <key>PayloadUUID</key>
+      <string>C9D0E1F2-A3B4-5678-CDEF-789012345678</string>
+      <key>PayloadDisplayName</key>
+      <string>Energy Saver</string>
+      <key>com.apple.EnergySaver.desktop.ACPower</key>
+      <dict>
+        <key>Display Sleep Timer</key>
+        <integer>15</integer>
+        <key>System Sleep Timer</key>
+        <integer>30</integer>
+        <key>Disk Sleep Timer</key>
+        <integer>10</integer>
+      </dict>
+      <key>com.apple.EnergySaver.portable.BatteryPower</key>
+      <dict>
+        <key>Display Sleep Timer</key>
+        <integer>5</integer>
+        <key>System Sleep Timer</key>
+        <integer>15</integer>
+        <key>Disk Sleep Timer</key>
+        <integer>10</integer>
+      </dict>
+    </dict>
+  </array>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+  <key>PayloadIdentifier</key>
+  <string>tech.devantler.energy-settings</string>
+  <key>PayloadUUID</key>
+  <string>D0E1F2A3-B4C5-6789-DEFA-890123456789</string>
+  <key>PayloadDisplayName</key>
+  <string>devantler-tech Energy Settings</string>
+  <key>PayloadDescription</key>
+  <string>Configures display and system sleep timers for AC and battery power.</string>
+  <key>PayloadOrganization</key>
+  <string>devantler-tech</string>
+</dict>
+</plist>

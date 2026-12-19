@@ -1,0 +1,12 @@
+---
+- name: macOS - Guest account disabled
+  platform: darwin
+  description: Checks that the guest account is disabled via managed policy.
+  resolution: "Deploy the login-window configuration profile with DisableGuestAccount set to true."
+  query: |
+    SELECT 1 FROM managed_policies
+    WHERE domain = 'com.apple.loginwindow'
+      AND username = ''
+      AND name = 'DisableGuestAccount'
+      AND CAST(value AS INT) = 1;
+  critical: false

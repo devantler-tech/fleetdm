@@ -1,0 +1,16 @@
+---
+- name: macOS - Network interfaces
+  description: Collects active network interface addresses for inventory.
+  query: |
+    SELECT
+      interface,
+      address,
+      type
+    FROM interface_addresses
+    WHERE interface NOT IN ('lo0', 'awdl0', 'llw0', 'utun0', 'utun1', 'utun2')
+      AND address != ''
+      AND type IN ('IPv4', 'IPv6');
+  platform: darwin
+  interval: 86400
+  observer_can_run: true
+  automations_enabled: true

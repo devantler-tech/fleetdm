@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key>
+      <string>com.apple.finder</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>PayloadIdentifier</key>
+      <string>tech.devantler.finder-settings.finder</string>
+      <key>PayloadUUID</key>
+      <string>A7B8C9D0-E1F2-3456-ABCD-567890123456</string>
+      <key>PayloadDisplayName</key>
+      <string>Finder</string>
+      <key>ShowExternalHardDrivesOnDesktop</key>
+      <true/>
+      <key>ShowRemovableMediaOnDesktop</key>
+      <true/>
+      <key>ShowHardDrivesOnDesktop</key>
+      <false/>
+      <key>ShowMountedServersOnDesktop</key>
+      <false/>
+      <key>NewWindowTarget</key>
+      <string>PfHm</string>
+      <key>AppleShowAllExtensions</key>
+      <true/>
+      <key>FXEnableExtensionChangeWarning</key>
+      <false/>
+      <key>FXDefaultSearchScope</key>
+      <string>SCcf</string>
+    </dict>
+  </array>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+  <key>PayloadIdentifier</key>
+  <string>tech.devantler.finder-settings</string>
+  <key>PayloadUUID</key>
+  <string>B8C9D0E1-F2A3-4567-BCDE-678901234567</string>
+  <key>PayloadDisplayName</key>
+  <string>devantler-tech Finder Settings</string>
+  <key>PayloadDescription</key>
+  <string>Configures Finder: show all extensions, search current folder, new window opens Home.</string>
+  <key>PayloadOrganization</key>
+  <string>devantler-tech</string>
+</dict>
+</plist>

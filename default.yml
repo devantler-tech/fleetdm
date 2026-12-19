@@ -1,0 +1,50 @@
+---
+# default.yml controls global settings and policies/reports that run on all hosts ("All fleets").
+
+policies:
+reports:
+agent_options:
+controls:
+org_settings:
+  features:
+    enable_host_users: true
+    enable_software_inventory: true
+  server_settings:
+    server_url: $FLEET_URL
+    enable_analytics: true
+    ai_features_disabled: false
+    live_reporting_disabled: false
+    report_cap: 1000
+  org_info:
+    org_name: devantler-tech
+    contact_url: https://github.com/devantler-tech
+  host_expiry_settings:
+    host_expiry_enabled: true
+    host_expiry_window: 30
+  fleet_desktop:
+    transparency_url: https://github.com/devantler-tech
+  webhook_settings:
+    host_status_webhook:
+      enable_host_status_webhook: true
+      destination_url: $FLEET_WEBHOOK_URL
+      days_count: 7
+      host_percentage: 25
+    vulnerabilities_webhook:
+      enable_vulnerabilities_webhook: true
+      destination_url: $FLEET_WEBHOOK_URL
+      host_batch_size: 0
+    failing_policies_webhook:
+      enable_failing_policies_webhook: true
+      destination_url: $FLEET_WEBHOOK_URL
+      host_batch_size: 0
+      policy_ids: []
+  # Uncomment and configure when ABM token is added via the Fleet UI.
+  # mdm:
+  #   apple_business_manager:
+  #     - organization_name: devantler-tech
+  #       macos_fleet: "💻 Workstations"
+  # SSO: uncomment and configure when an IdP is set up.
+  # See https://fleetdm.com/docs/configuration/yaml-files#sso-settings
+  # Requires SSO_ENTITY_ID and SSO_METADATA secrets in GitHub Actions.
+  secrets:
+    - secret: "$FLEET_GLOBAL_ENROLL_SECRET"

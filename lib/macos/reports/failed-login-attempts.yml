@@ -1,0 +1,15 @@
+---
+- name: macOS - Failed login attempts
+  description: Users with at least one failed login attempt and the timestamp of the last failure.
+  query: |
+    SELECT
+      users.username,
+      account_policy_data.failed_login_count,
+      account_policy_data.failed_login_timestamp
+    FROM users
+    INNER JOIN account_policy_data USING (uid)
+    WHERE account_policy_data.failed_login_count > 0;
+  platform: darwin
+  interval: 3600
+  observer_can_run: false
+  automations_enabled: true

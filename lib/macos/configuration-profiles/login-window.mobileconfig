@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key>
+      <string>com.apple.loginwindow</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>PayloadIdentifier</key>
+      <string>tech.devantler.login-window.loginwindow</string>
+      <key>PayloadUUID</key>
+      <string>E1F2A3B4-C5D6-7890-EFAB-901234567890</string>
+      <key>PayloadDisplayName</key>
+      <string>Login Window</string>
+      <key>LoginwindowText</key>
+      <string>Managed by devantler-tech</string>
+      <key>SHOWFULLNAME</key>
+      <true/>
+      <key>AdminHostInfo</key>
+      <string>HostName</string>
+      <key>RetriesUntilHint</key>
+      <integer>3</integer>
+      <key>DisableGuestAccount</key>
+      <true/>
+      <key>com.apple.login.mcx.DisableAutoLoginClient</key>
+      <true/>
+    </dict>
+  </array>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+  <key>PayloadIdentifier</key>
+  <string>tech.devantler.login-window</string>
+  <key>PayloadUUID</key>
+  <string>F2A3B4C5-D6E7-8901-FABC-012345678901</string>
+  <key>PayloadDisplayName</key>
+  <string>devantler-tech Login Window</string>
+  <key>PayloadDescription</key>
+  <string>Configures login window with organization banner, hostname display, guest account disabled, and auto-login disabled.</string>
+  <key>PayloadOrganization</key>
+  <string>devantler-tech</string>
+</dict>
+</plist>

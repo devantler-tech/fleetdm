@@ -1,0 +1,8 @@
+---
+- name: macOS - System Integrity Protection (SIP) enabled
+  platform: darwin
+  description: Checks that System Integrity Protection is enabled to protect critical system files.
+  resolution: "Restart in Recovery Mode (hold Command+R on boot) and run 'csrutil enable' in Terminal."
+  query: |
+    SELECT 1 FROM sip_config WHERE config_flag = 'sip' AND enabled = 1;
+  critical: false

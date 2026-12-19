@@ -1,0 +1,8 @@
+---
+- name: macOS - Firewall enabled
+  platform: darwin
+  description: Checks that the macOS Application Layer Firewall (ALF) is enabled.
+  resolution: "Open System Settings > Network > Firewall and turn on Firewall."
+  query: |
+    SELECT 1 FROM alf WHERE global_state >= 1;
+  critical: false

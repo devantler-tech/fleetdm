@@ -1,0 +1,21 @@
+---
+- name: Docker Desktop up to date
+  description: Outdated software might introduce security vulnerabilities or compatibility issues.
+  resolution: Install the latest version from Fleet Desktop self-service.
+  type: patch
+  fleet_maintained_app_slug: docker-desktop/darwin
+  install_software: true
+
+- name: Slack up to date
+  description: Outdated software might introduce security vulnerabilities or compatibility issues.
+  resolution: Install the latest version from Fleet Desktop self-service.
+  type: patch
+  fleet_maintained_app_slug: slack/darwin
+  install_software: true
+
+- name: Visual Studio Code up to date
+  description: Outdated software might introduce security vulnerabilities or compatibility issues.
+  resolution: Install the latest version from Fleet Desktop self-service.
+  type: patch
+  fleet_maintained_app_slug: visual-studio-code/darwin
+  install_software: true

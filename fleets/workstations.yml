@@ -1,0 +1,75 @@
+---
+name: "💻 Workstations"
+
+settings:
+  secrets:
+    - secret: "$FLEET_WORKSTATIONS_ENROLL_SECRET"
+
+agent_options:
+  path: ../lib/all/agent-options.yml
+
+labels:
+  - path: ../lib/macos/labels/hosts.yml
+
+policies:
+  - path: ../lib/macos/policies/disk-encryption.yml
+  - path: ../lib/macos/policies/firewall-enabled.yml
+  - path: ../lib/macos/policies/os-up-to-date.yml
+  - path: ../lib/macos/policies/gatekeeper-enabled.yml
+  - path: ../lib/macos/policies/sip-enabled.yml
+  - path: ../lib/macos/policies/guest-account-disabled.yml
+  - path: ../lib/macos/policies/auto-login-disabled.yml
+  - path: ../lib/macos/policies/remote-login-disabled.yml
+  - path: ../lib/macos/policies/automatic-updates-enabled.yml
+  - path: ../lib/macos/policies/screen-lock-enabled.yml
+  - path: ../lib/macos/policies/patch-policies.yml
+
+reports:
+  - path: ../lib/macos/reports/homebrew-packages.yml
+  - path: ../lib/macos/reports/system-info.yml
+  - path: ../lib/macos/reports/failed-login-attempts.yml
+  - path: ../lib/macos/reports/disk-usage.yml
+  - path: ../lib/macos/reports/battery-health.yml
+  - path: ../lib/macos/reports/network-interfaces.yml
+  - path: ../lib/macos/reports/usb-devices.yml
+  - path: ../lib/macos/reports/top-processes.yml
+
+controls:
+  scripts:
+    - path: ../lib/macos/scripts/bootstrap-homebrew.sh
+    - path: ../lib/macos/scripts/install-cli-tools.sh
+    - path: ../lib/macos/scripts/install-vscode-extensions.sh
+    - path: ../lib/macos/scripts/deploy-dotfiles.sh
+  enable_disk_encryption: true
+  # One target with the version check in ../lib/macos/policies/os-up-to-date.yml:
+  # See "Resume automated apply" in the README before changing both settings.
+  macos_updates:
+    minimum_version: "15.4"
+    deadline: "2026-06-01"
+    update_new_hosts: true
+  # Uncomment when ABM is connected and an IdP is configured.
+  # setup_experience:
+  #   enable_end_user_authentication: true
+  #   macos_script: ../lib/macos/scripts/bootstrap-homebrew.sh
+  apple_settings:
+    configuration_profiles:
+      - path: ../lib/macos/configuration-profiles/security-baseline.mobileconfig
+      - path: ../lib/macos/configuration-profiles/dock-settings.mobileconfig
+      - path: ../lib/macos/configuration-profiles/finder-settings.mobileconfig
+      - path: ../lib/macos/configuration-profiles/energy-settings.mobileconfig
+      - path: ../lib/macos/configuration-profiles/login-window.mobileconfig
+
+software:
+  fleet_maintained_apps:
+    - slug: docker-desktop/darwin
+      self_service: true
+      categories:
+        - Developer tools
+    - slug: slack/darwin
+      self_service: true
+      categories:
+        - Communication
+    - slug: visual-studio-code/darwin
+      self_service: true
+      categories:
+        - Developer tools

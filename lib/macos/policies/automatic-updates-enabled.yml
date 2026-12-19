@@ -1,0 +1,11 @@
+---
+- name: macOS - Automatic software updates enabled
+  platform: darwin
+  description: Checks that automatic checking for macOS software updates is enabled.
+  resolution: "Open System Settings > General > Software Update > Automatic Updates and enable 'Check for updates'."
+  query: |
+    SELECT 1 FROM plist
+    WHERE path = '/Library/Preferences/com.apple.SoftwareUpdate.plist'
+      AND key = 'AutomaticCheckEnabled'
+      AND value = '1';
+  critical: false
