@@ -13,13 +13,15 @@ fi
 # Determine code binary — prefer Insiders, fall back to stable
 if [[ -x "/Applications/Visual Studio Code - Insiders.app/Contents/Resources/app/bin/code" ]]; then
   CODE="/Applications/Visual Studio Code - Insiders.app/Contents/Resources/app/bin/code"
+elif [[ -x "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ]]; then
+  CODE="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
 elif command -v code-insiders &>/dev/null; then
   CODE="code-insiders"
 elif command -v code &>/dev/null; then
   CODE="code"
 else
-  echo "VS Code not found. Install it first."
-  exit 0
+  echo "VS Code not found. Install it first." >&2
+  exit 1
 fi
 
 EXTENSIONS=(
@@ -78,9 +80,17 @@ EXTENSIONS=(
 )
 
 echo "Installing VS Code extensions for $CONSOLE_USER..."
+FAILED=0
 for ext in "${EXTENSIONS[@]}"; do
-  sudo -u "$CONSOLE_USER" "$CODE" --install-extension "$ext" --force 2>/dev/null ||
-    echo "  ⚠️ Failed to install $ext"
+  if ! sudo -H -u "$CONSOLE_USER" "$CODE" --install-extension "$ext" --force; then
+    echo "  ⚠️ Failed to install $ext" >&2
+    FAILED=$((FAILED + 1))
+  fi
 done
+
+if ((FAILED > 0)); then
+  echo "$FAILED VS Code extensions failed to install." >&2
+  exit 1
+fi
 
 echo "VS Code extensions installation complete."

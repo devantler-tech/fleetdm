@@ -81,7 +81,7 @@ TAPS=(
 
 echo "Adding Homebrew taps..."
 for tap in "${TAPS[@]}"; do
-  sudo -u "$CONSOLE_USER" "$BREW" tap "$tap" 2>/dev/null || true
+  sudo -H -u "$CONSOLE_USER" "$BREW" tap "$tap" 2>/dev/null || true
 done
 
 # Additional tap-specific formulae
@@ -92,12 +92,23 @@ TAP_FORMULAE=(
   siderolabs/tap/talosctl
 )
 
+# This run installs many tools. The fleet's agent options raise the script
+# timeout for it (script_execution_timeout in lib/all/agent-options.yml).
 echo "Installing CLI tools..."
+FAILED=0
 for formula in "${FORMULAE[@]}" "${TAP_FORMULAE[@]}"; do
-  if ! sudo -u "$CONSOLE_USER" "$BREW" list "$formula" &>/dev/null; then
+  if ! sudo -H -u "$CONSOLE_USER" "$BREW" list "$formula" &>/dev/null; then
     echo "  Installing $formula..."
-    sudo -u "$CONSOLE_USER" "$BREW" install "$formula" || echo "  ⚠️ Failed to install $formula"
+    if ! sudo -H -u "$CONSOLE_USER" "$BREW" install "$formula"; then
+      echo "  ⚠️ Failed to install $formula" >&2
+      FAILED=$((FAILED + 1))
+    fi
   fi
 done
+
+if ((FAILED > 0)); then
+  echo "$FAILED CLI tools failed to install." >&2
+  exit 1
+fi
 
 echo "CLI tools installation complete."

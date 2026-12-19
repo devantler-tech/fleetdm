@@ -12,6 +12,8 @@ fi
 
 CONSOLE_USER_HOME=$(dscl . -read "/Users/$CONSOLE_USER" NFSHomeDirectory | awk '{print $2}')
 
+# Writes a file only when it does not exist yet, so a file the user already has
+# is never replaced.
 deploy_file() {
   local dest="$1"
   local content="$2"
@@ -19,10 +21,15 @@ deploy_file() {
   local dir
   dir=$(dirname "$dest")
 
-  sudo -u "$CONSOLE_USER" mkdir -p "$dir"
-  printf '%s' "$content" | sudo -u "$CONSOLE_USER" tee "$dest" >/dev/null
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    echo "  $dest already exists, skipping."
+    return 0
+  fi
+
+  sudo -H -u "$CONSOLE_USER" mkdir -p "$dir"
+  printf '%s' "$content" | sudo -H -u "$CONSOLE_USER" tee "$dest" >/dev/null
   if [[ -n "$mode" ]]; then
-    sudo -u "$CONSOLE_USER" chmod "$mode" "$dest"
+    sudo -H -u "$CONSOLE_USER" chmod "$mode" "$dest"
   fi
   echo "  Deployed $dest"
 }
