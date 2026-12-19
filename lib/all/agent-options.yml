@@ -1,0 +1,14 @@
+---
+# Seconds a script may run on a host. The default of 300 is too short for the
+# first run of lib/macos/scripts/install-cli-tools.sh.
+script_execution_timeout: 3600
+config:
+  decorators:
+    load:
+      - SELECT uuid AS host_uuid FROM system_info;
+      - SELECT hostname AS hostname FROM system_info;
+  options:
+    logger_tls_period: 10
+    distributed_interval: 10
+    disable_distributed: false
+    pack_delimiter: /

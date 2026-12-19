@@ -1,0 +1,56 @@
+---
+name: CI
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  merge_group:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  megalinter:
+    name: MegaLinter
+    permissions:
+      contents: read
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@ee4117a3442b9374d5ca257c5ff2fb065e98e847 # v26.13.1
+
+  desired-state:
+    # Validate the tracked configuration locally during private setup.
+    name: 🧪 Validate desired state (no server)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: 📑 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🧪 Run the server-free checks
+        run: bash scripts/validate-desired-state.sh
+
+      - name: 🧪 Check the server-free checks catch seeded defects
+        run: bash scripts/test-validate-desired-state.sh
+
+  ci-required-checks:
+    name: CI - Required Checks
+    runs-on: ubuntu-latest
+    needs: [desired-state, megalinter]
+    if: always()
+    permissions:
+      actions: read
+    steps:
+      - name: 📊 Evaluate job results
+        uses: devantler-tech/.github/actions/aggregate-job-checks@ee4117a3442b9374d5ca257c5ff2fb065e98e847 # v26.13.1
+        with:
+          job-results: >-
+            ${{ needs.desired-state.result }}
+            ${{ needs.megalinter.result == 'success' && 'success' || 'failure' }}
+          check-workflow-startup: "true"
