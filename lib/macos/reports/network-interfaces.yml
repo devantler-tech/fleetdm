@@ -8,8 +8,7 @@
       type
     FROM interface_addresses
     WHERE interface NOT IN ('lo0', 'awdl0', 'llw0', 'utun0', 'utun1', 'utun2')
-      AND address != ''
-      AND type IN ('IPv4', 'IPv6');
+      AND address != '';
   platform: darwin
   interval: 86400
   observer_can_run: true

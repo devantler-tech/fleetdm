@@ -1,15 +1,14 @@
 ---
 - name: macOS - Top processes by CPU
-  description: Collects the top 20 processes by CPU usage for performance monitoring.
+  description: Collects the top 20 processes by CPU time used since they started, for performance monitoring.
   query: |
     SELECT
       name,
       pid,
-      ROUND(percent_processor_time, 1) AS cpu_percent,
       resident_size / (1024 * 1024) AS memory_mb,
-      user_time + system_time AS total_time
+      user_time + system_time AS cpu_time_ms
     FROM processes
-    ORDER BY percent_processor_time DESC
+    ORDER BY cpu_time_ms DESC
     LIMIT 20;
   platform: darwin
   interval: 3600

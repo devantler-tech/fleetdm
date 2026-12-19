@@ -45,7 +45,7 @@ controls:
   # See "Resume automated apply" in the README before changing both settings.
   macos_updates:
     minimum_version: "15.4"
-    deadline: "2026-06-01"
+    deadline: "2027-03-01"
     update_new_hosts: true
   # Uncomment when ABM is connected and an IdP is configured.
   # setup_experience:
