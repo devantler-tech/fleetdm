@@ -52,7 +52,7 @@ WORK_DIR=$(mktemp -d)
 trap 'rm -rf "$WORK_DIR"' EXIT
 PKG="$WORK_DIR/Homebrew.pkg"
 
-curl -fsSL --proto '=https' --tlsv1.2 -o "$PKG" "$HOMEBREW_PKG_URL"
+curl -fsSL --proto '=https' -o "$PKG" "$HOMEBREW_PKG_URL"
 ACTUAL_SHA256=$(/usr/bin/shasum -a 256 "$PKG" | awk '{print $1}')
 if [[ "$ACTUAL_SHA256" != "$HOMEBREW_PKG_SHA256" ]]; then
   echo "The Homebrew installer does not match its pinned checksum. Nothing was installed." >&2
