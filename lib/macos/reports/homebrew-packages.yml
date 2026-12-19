@@ -3,7 +3,7 @@
   platform: darwin
   description: Lists all Homebrew packages installed on the device.
   query: |
-    SELECT name, version, source FROM homebrew_packages;
+    SELECT name, version, path FROM homebrew_packages;
   interval: 3600
   observer_can_run: true
   automations_enabled: true
