@@ -18,7 +18,7 @@ jobs:
     name: MegaLinter
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@ee4117a3442b9374d5ca257c5ff2fb065e98e847 # v26.13.1
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@2f5c41c0fa58e7dad9dd008ce16b00f446a1d223 # v26.14.0
 
   desired-state:
     # Validate the tracked configuration locally during private setup.
@@ -48,7 +48,7 @@ jobs:
       actions: read
     steps:
       - name: 📊 Evaluate job results
-        uses: devantler-tech/.github/actions/aggregate-job-checks@ee4117a3442b9374d5ca257c5ff2fb065e98e847 # v26.13.1
+        uses: devantler-tech/.github/actions/aggregate-job-checks@2f5c41c0fa58e7dad9dd008ce16b00f446a1d223 # v26.14.0
         with:
           job-results: >-
             ${{ needs.desired-state.result }}
