@@ -21,7 +21,7 @@ else
   FLEET_DELETE_OTHER_FLEETS=false
 fi
 
-if compgen -G "$FLEET_GITOPS_DIR"/fleets/*.yml >/dev/null; then
+if compgen -G "$FLEET_GITOPS_DIR/fleets/*.yml" >/dev/null; then
   # Validate that every fleet has a unique name.
   # This is a limited check that assumes all fleet files contain the phrase: `name: <fleet_name>`
   # A `!`-negated pipeline never trips `set -e`, so the result is tested explicitly.

@@ -4,6 +4,10 @@
 
 set -euo pipefail
 
+# Fleet starts scripts in a folder only root can read, and brew refuses to run
+# from a folder the user cannot read.
+cd /
+
 CONSOLE_USER=$(stat -f "%Su" /dev/console)
 if [[ "$CONSOLE_USER" == "root" || -z "$CONSOLE_USER" ]]; then
   echo "No console user logged in, skipping."

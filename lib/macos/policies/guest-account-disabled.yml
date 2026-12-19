@@ -5,7 +5,7 @@
   resolution: "Deploy the login-window configuration profile with DisableGuestAccount set to true."
   query: |
     SELECT 1 FROM managed_policies
-    WHERE domain = 'com.apple.loginwindow'
+    WHERE domain = 'com.apple.MCX'
       AND username = ''
       AND name = 'DisableGuestAccount'
       AND CAST(value AS INT) = 1;

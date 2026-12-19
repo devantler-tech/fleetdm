@@ -23,9 +23,21 @@
       <string>HostName</string>
       <key>RetriesUntilHint</key>
       <integer>3</integer>
-      <key>DisableGuestAccount</key>
-      <true/>
       <key>com.apple.login.mcx.DisableAutoLoginClient</key>
+      <true/>
+    </dict>
+    <dict>
+      <key>PayloadType</key>
+      <string>com.apple.MCX</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>PayloadIdentifier</key>
+      <string>tech.devantler.login-window.mcx</string>
+      <key>PayloadUUID</key>
+      <string>70C506CB-9E54-4D2E-972D-3F3AD53F5791</string>
+      <key>PayloadDisplayName</key>
+      <string>Guest Account</string>
+      <key>DisableGuestAccount</key>
       <true/>
     </dict>
   </array>

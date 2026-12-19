@@ -29,6 +29,10 @@ fi
 
 CONSOLE_USER_HOME=$(dscl . -read "/Users/$CONSOLE_USER" NFSHomeDirectory | awk '{print $2}')
 
+# Fleet starts scripts in a folder only root can read, and brew refuses to run
+# from a folder the user cannot read.
+cd /
+
 # Check if Homebrew is already installed for the console user
 if sudo -H -u "$CONSOLE_USER" /opt/homebrew/bin/brew --version &>/dev/null ||
   sudo -H -u "$CONSOLE_USER" /usr/local/bin/brew --version &>/dev/null; then
