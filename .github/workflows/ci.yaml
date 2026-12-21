@@ -18,7 +18,7 @@ jobs:
     name: MegaLinter
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@b7924213e81aca515c174172d51750a49472f1a2 # Protected zero-duplication gate
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@a38a01cc3d3be590b00a02c86caf242ac9e6cdf8 # Protected zero-duplication gate
 
   desired-state:
     # Validate the tracked configuration locally during private setup.
@@ -48,7 +48,7 @@ jobs:
       actions: read
     steps:
       - name: 📊 Evaluate job results
-        uses: devantler-tech/.github/actions/aggregate-job-checks@2f5c41c0fa58e7dad9dd008ce16b00f446a1d223 # v26.14.0
+        uses: devantler-tech/.github/actions/aggregate-job-checks@a38a01cc3d3be590b00a02c86caf242ac9e6cdf8 # v26.21.17
         with:
           job-results: >-
             ${{ needs.desired-state.result }}
