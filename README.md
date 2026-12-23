@@ -151,3 +151,8 @@ preparing to [resume automated apply](#resume-automated-apply).
 
 - **Platform infrastructure**: [devantler-tech/platform](https://github.com/devantler-tech/platform) — FleetDM Kubernetes deployment (HelmRelease, MySQL, Redis)
 - **Docs**: [Fleet YAML files reference](https://fleetdm.com/docs/configuration/yaml-files)
+
+## License
+
+All rights reserved: you can read this repository, but it is not open source. See the
+[copyright notice](LICENSE.md), which also covers third-party material.
