@@ -7,10 +7,11 @@ Device management for Devantler Tech company computers with [Fleet](https://flee
 
 ## How it works
 
-[`deploy/`](deploy) holds the whole configuration and a job that applies it. A `fix` or `feat` commit
-on `main` publishes the directory as a signed release; other commit types do not. The platform
-applies the release, and the job runs `fleetctl gitops`, Fleet's own tool, every six hours. So Fleet
-always returns to what this repository says: do not change settings in the Fleet UI, the next run resets them.
+[`deploy/`](deploy) holds the whole configuration and a job that applies it. A commit on
+`main` that makes a release (`fix`, `feat` or a dependency update, not `docs` or `chore`) publishes
+the directory, signed. The platform applies the release, and the job runs `fleetctl gitops`, Fleet's
+own tool, every six hours. So Fleet always returns to what this repository says: do not change
+settings in the Fleet UI, the next run resets them.
 
 An apply is destructive: Fleet deletes what the files do not declare and resets every setting that
 they leave out.
