@@ -64,12 +64,13 @@ token="$(jq -n --arg password "$password" '{
 # Placeholder values: nothing here reaches a real device or address.
 server_url=https://fleet.example.com
 webhook_url=https://example.com/webhook
+enroll_secret=test-enroll-secret-for-ci-only
 
 gitops() {
   # In the server's network namespace: fleetctl allows plain HTTP to localhost only.
   docker run --rm --network "container:$id-fleet" -v "$repo:/repo:ro" -w /repo --entrypoint sh \
     -e "TOKEN=$token" -e "FLEET_URL=$server_url" -e "FLEET_WEBHOOK_URL=$webhook_url" \
-    -e FLEET_GLOBAL_ENROLL_SECRET=test-enroll-secret-for-ci-only \
+    -e "FLEET_GLOBAL_ENROLL_SECRET=$enroll_secret" \
     "$fleetctl_image" -c '
       fleetctl config set --config /tmp/fleet --address http://localhost:8080 --token "$TOKEN" >/dev/null
       fleetctl gitops --config /tmp/fleet -f default.yml "$@"' gitops "$@" 2>&1 | tee "$work/log"
@@ -131,4 +132,8 @@ compare "organization settings" values \
   "$(yq -o=json '.org_settings | del(.secrets)' "$repo/default.yml" |
     jq --arg server "$server_url" --arg webhook "$webhook_url" \
       'walk(if . == "$FLEET_URL" then $server elif . == "$FLEET_WEBHOOK_URL" then $webhook else . end)')" "$config"
+compare "enroll secrets" values \
+  "$(yq -o=json '.org_settings.secrets' "$repo/default.yml" |
+    jq --arg secret "$enroll_secret" 'map(.secret | if . == "$FLEET_GLOBAL_ENROLL_SECRET" then $secret else . end)')" \
+  "$(api spec/enroll_secret | jq '.spec.secrets | map(.secret)')"
 exit "$((failures > 0))"
