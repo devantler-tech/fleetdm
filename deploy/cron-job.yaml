@@ -31,7 +31,7 @@ spec:
               # Keep the version equal to the server that the platform runs.
               image: docker.io/fleetdm/fleetctl:v5.0.1@sha256:d569d02b2959159601dcf15f2cbe615275717d5e01d80795816bb2b6403d5c66
               # `tls-skip-verify` lets fleetctl use the server's plain HTTP address inside the
-              # cluster. The first run changes nothing and stops the second one if it fails.
+              # cluster. The dry run changes nothing, and its failure stops the job.
               command:
                 - sh
                 - -c
@@ -43,8 +43,13 @@ spec:
                   FLEET_GLOBAL_ENROLL_SECRET="$(cat /etc/fleet/enroll-secret)"
                   export FLEET_GLOBAL_ENROLL_SECRET
                   fleetctl gitops --config /tmp/fleet -f /config/default.yml --dry-run
-                  fleetctl gitops --config /tmp/fleet -f /config/default.yml
+                  if [ "$APPLY" = true ]; then
+                    fleetctl gitops --config /tmp/fleet -f /config/default.yml
+                  fi
               env:
+                # Stays "false" until the dry run against the real server is reviewed (README).
+                - name: APPLY
+                  value: "false"
                 - name: HOME
                   value: /tmp
                 # fleetctl refuses to start for a user without a name.

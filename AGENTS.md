@@ -34,7 +34,8 @@ Platform deploys.
 
 A `fix` or `feat` commit on `main` makes a release: `release.yaml` tags it, and `cd.yaml` publishes
 `deploy/` as a signed artifact. Platform applies the newest release, and its job runs
-`fleetctl gitops` every six hours. The platform side waits for the rollout approval.
+`fleetctl gitops` every six hours. While `APPLY` in `deploy/cron-job.yaml` is `"false"`, it only does a
+dry run. Set it to `"true"` only after the maintainer approved the dry run against the real server.
 
 An apply is destructive: Fleet deletes what the files do not declare and resets every setting they
 leave out. Every file that `default.yml` names must also be listed in `deploy/kustomization.yaml`.

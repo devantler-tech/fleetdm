@@ -7,10 +7,10 @@ Device management for Devantler Tech company computers with [Fleet](https://flee
 
 ## How it works
 
-[`deploy/`](deploy) holds the whole configuration and a job that applies it. A merge to `main` that
-changes it publishes the directory as a signed release. The platform applies the release, and the job
-runs `fleetctl gitops`, Fleet's own tool, every six hours. So Fleet always returns to what this
-repository says: do not change settings in the Fleet UI, the next run resets them.
+[`deploy/`](deploy) holds the whole configuration and a job that applies it. A `fix` or `feat` commit
+on `main` publishes the directory as a signed release; other commit types do not. The platform
+applies the release, and the job runs `fleetctl gitops`, Fleet's own tool, every six hours. So Fleet
+always returns to what this repository says: do not change settings in the Fleet UI, the next run resets them.
 
 An apply is destructive: Fleet deletes what the files do not declare and resets every setting that
 they leave out.
@@ -54,12 +54,25 @@ its API token. See [Fleet docs: Create API-only user](https://fleetdm.com/docs/u
 Store it in the platform's OpenBao, in the record `apps/fleetdm/config` under `api-token`. The same
 record holds `enroll-secret`, the secret that devices enroll with.
 
-### 2. Choose the lowest macOS version
+### 2. Review the first dry run
+
+The job starts with `APPLY` set to `"false"`: it reports what it would do on the real server, and
+changes nothing. Read its log, above all what it would delete:
+
+```bash
+kubectl -n fleetdm logs -l job-name --tail=-1
+```
+
+Compare the settings in the Fleet UI with [`default.yml`](deploy/config/default.yml) too, because the
+log does not list each setting that would be reset. Once the result is approved, set `APPLY` to
+`"true"` in [`cron-job.yaml`](deploy/cron-job.yaml).
+
+### 3. Choose the lowest macOS version
 
 Set the lowest version that a device should run in the "Operating system up to date" policy, in
 [`policies.yml`](deploy/config/policies.yml).
 
-### 3. Apple MDM setup (optional)
+### 4. Apple MDM setup (optional)
 
 Fleet needs this before it accepts the configuration profiles:
 
@@ -76,7 +89,7 @@ The screen lock policy fails until then: only the profile sets what it checks.
 
 > ⚠️ The APNs certificate expires annually. Always renew with the **same Apple ID**.
 
-### 4. Enroll devices
+### 5. Enroll devices
 
 After enrollment is approved, install the Fleet agent (Orbit) on each device. Download the installer
 from:

@@ -68,7 +68,7 @@ expect "missing referenced path fails" 1 "$(run "$dir")"
 
 # 5b. A file that the configuration names, but the release leaves out, fails.
 dir="$(fresh unpublished-path)"
-sed -i.bak '/config\/agent-options.yml/d' "$dir/deploy/kustomization.yaml"
+sed -i.bak 's#config/agent-options.yml#config/agent-options.yml.backup#' "$dir/deploy/kustomization.yaml"
 expect "unpublished path fails" 1 "$(run "$dir")"
 
 # 6. A missing global configuration file fails.

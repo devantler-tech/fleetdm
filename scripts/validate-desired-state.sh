@@ -67,7 +67,7 @@ if [ -f deploy/config/default.yml ]; then
   while IFS= read -r p; do
     [ -n "$p" ] || continue
     [ -e "deploy/config/$p" ] || fail "default.yml names a missing path: $p"
-    FILE="config/$p" yq -e '.configMapGenerator[0].files | contains([strenv(FILE)])' deploy/kustomization.yaml >/dev/null 2>&1 ||
+    FILE="config/$p" yq -e '.configMapGenerator[0].files[] | select(. == strenv(FILE))' deploy/kustomization.yaml >/dev/null 2>&1 ||
       fail "deploy/kustomization.yaml does not publish a file that default.yml names: $p"
   done <<<"$paths"
 else

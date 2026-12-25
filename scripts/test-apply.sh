@@ -86,7 +86,7 @@ while IFS= read -r pair; do
 done < <(jq -r '.containers[0].env[] | "\(.name)=\(.value)"' <<<"$job")
 # Twice: applying the same files again must work.
 for _ in 1 2; do
-  docker run --rm --network "$id" --user "$user:$user" --read-only --tmpfs /tmp:mode=1777 "${env[@]}" \
+  docker run --rm --network "$id" --user "$user:$user" --read-only --tmpfs /tmp:mode=1777 "${env[@]}" -e APPLY=true \
     -v "$config:/config:ro" -v "$work/credentials:/etc/fleet:ro" --entrypoint sh "$image" -c "$script" 2>&1 |
     tee "$work/log"
   # fleetctl reports success for a file it skipped.
