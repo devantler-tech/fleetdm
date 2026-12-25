@@ -42,7 +42,7 @@ docker run -d --name "$id-mysql" --network "$id" -e MYSQL_ALLOW_EMPTY_PASSWORD=y
   -e MYSQL_DATABASE=fleet -e MYSQL_USER=fleet -e MYSQL_PASSWORD=fleet "$mysql_image" >/dev/null
 docker run -d --name "$id-valkey" --network "$id" "$valkey_image" >/dev/null
 # Over TCP: while MySQL initialises, it answers only on its socket.
-wait_for mysql docker exec "$id-mysql" mysql -h 127.0.0.1 -ufleet -pfleet -e 'SELECT 1' fleet
+wait_for mysql docker exec "$id-mysql" mysql -h 127.0.0.1 --user=fleet --password=fleet -e 'SELECT 1' fleet
 
 server_env=(
   -e "FLEET_MYSQL_ADDRESS=$id-mysql:3306" -e FLEET_MYSQL_DATABASE=fleet
@@ -63,11 +63,12 @@ token="$(jq -n --arg password "$password" '{
 
 # Placeholder values: nothing here reaches a real device or address.
 gitops() {
-  docker run --rm --network "$id" -v "$repo:/repo:ro" -w /repo --entrypoint sh \
-    -e "ADDRESS=http://$id-fleet:8080" -e "TOKEN=$token" -e FLEET_URL=https://fleet.example.com \
+  # In the server's network namespace: fleetctl allows plain HTTP to localhost only.
+  docker run --rm --network "container:$id-fleet" -v "$repo:/repo:ro" -w /repo --entrypoint sh \
+    -e "TOKEN=$token" -e FLEET_URL=https://fleet.example.com \
     -e FLEET_WEBHOOK_URL=https://example.com/webhook -e FLEET_GLOBAL_ENROLL_SECRET=test-enroll-secret-for-ci-only \
     "$fleetctl_image" -c '
-      fleetctl config set --config /tmp/fleet --address "$ADDRESS" --token "$TOKEN" >/dev/null
+      fleetctl config set --config /tmp/fleet --address http://localhost:8080 --token "$TOKEN" >/dev/null
       fleetctl gitops --config /tmp/fleet -f default.yml "$@"' gitops "$@" 2>&1 | tee "$work/log"
   # fleetctl reports success for a file it skipped.
   if grep -F '[!] skipping' "$work/log"; then
