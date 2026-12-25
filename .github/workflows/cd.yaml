@@ -14,7 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
-      group: publish-verified-${{ github.repository }}
+      # Per tag, so a newer release never cancels one that is still waiting.
+      group: publish-${{ github.ref }}
       cancel-in-progress: false
     permissions:
       contents: read

@@ -58,10 +58,12 @@ record holds `enroll-secret`, the secret that devices enroll with.
 ### 2. Review the first dry run
 
 The job starts with `APPLY` set to `"false"`: it reports what it would do on the real server, and
-changes nothing. Read its log, above all what it would delete:
+changes nothing. List the runs and read the log of the newest successful one, above all what it would
+delete:
 
 ```bash
-kubectl -n fleetdm logs -l job-name --tail=-1
+kubectl -n fleetdm get jobs --sort-by=.metadata.creationTimestamp
+kubectl -n fleetdm logs job/<name>
 ```
 
 Compare the settings in the Fleet UI with [`default.yml`](deploy/config/default.yml) too, because the
