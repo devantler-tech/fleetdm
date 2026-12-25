@@ -117,8 +117,12 @@ compare reports list "$(items reports)" "$(api reports | jq '.reports | map({(.n
 compare labels list "$(items labels)" \
   "$(api labels | jq '.labels | map(select(.label_type == "regular") | {(.name): .}) | add')"
 compare scripts list \
-  "$(yq -o=json '.controls.scripts' "$repo/default.yml" | jq 'map(.path | sub(".*/"; "") | {(.): {name: .}}) | add')" \
-  "$(api scripts | jq '.scripts | map({(.name): .}) | add')"
+  "$(yq -r '.controls.scripts[].path' "$repo/default.yml" | while IFS= read -r file; do
+    jq -n --arg name "${file##*/}" --rawfile content "$repo/$file" '{($name): {content: $content}}'
+  done | jq -s add)" \
+  "$(api scripts | jq -r '.scripts[] | "\(.id) \(.name)"' | while read -r script name; do
+    api "scripts/$script?alt=media" | jq -Rs --arg name "$name" '{($name): {content: .}}'
+  done | jq -s add)"
 
 config="$(api config)"
 compare "agent options" values "$(yq -o=json '.' "$repo/$(yq '.agent_options.path' "$repo/default.yml")")" \

@@ -89,7 +89,11 @@ Fleet needs this before it accepts the configuration profiles:
 2. **Generate APNs CSR** and download it
 3. Upload the CSR to [Apple Push Certificates Portal](https://identity.apple.com/pushcert/)
 4. Download the signed MDM push certificate and upload it back to Fleet
-5. Uncomment `apple_settings` in [`default.yml`](default.yml)
+5. Uncomment `apple_settings` in [`default.yml`](default.yml). In the same change, give the server in
+   [`scripts/test-apply.sh`](scripts/test-apply.sh) throwaway Apple certificates: without them it
+   refuses the profiles too.
+
+The screen lock policy fails until then: only the profile sets what it checks.
 
 > ⚠️ The APNs certificate expires annually. Always renew with the **same Apple ID**.
 

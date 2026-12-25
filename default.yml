@@ -63,6 +63,9 @@ org_settings:
   host_expiry_settings:
     host_expiry_enabled: true
     host_expiry_window: 30
+  activity_expiry_settings:
+    activity_expiry_enabled: false
+    preserve_host_activities_on_reenrollment: false
   # Fleet sends no email, and its read-only GitOps mode needs the paid tier.
   smtp_settings:
     enable_smtp: false

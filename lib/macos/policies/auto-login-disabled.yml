@@ -1,13 +1,20 @@
 ---
 - name: macOS - Auto-login disabled
   platform: darwin
-  description: Checks that automatic login is disabled, requiring authentication at the login window.
-  resolution: "Open System Settings > Users & Groups and ensure 'Automatic login' is off, or deploy a login-window profile."
+  description: Checks that a configuration profile disables automatic login, or that no user is set to log in automatically.
+  resolution: "Open System Settings > Users & Groups and turn off 'Automatically log in as'."
   query: |
-    SELECT 1 FROM managed_policies
-    WHERE domain = 'com.apple.loginwindow'
-      AND username = ''
-      AND name = 'com.apple.login.mcx.DisableAutoLoginClient'
-      AND CAST(value AS INT) = 1;
+    SELECT 1
+    WHERE EXISTS (
+      SELECT 1 FROM managed_policies
+      WHERE domain = 'com.apple.loginwindow'
+        AND username = ''
+        AND name = 'com.apple.login.mcx.DisableAutoLoginClient'
+        AND CAST(value AS INT) = 1
+    ) OR NOT EXISTS (
+      SELECT 1 FROM plist
+      WHERE path = '/Library/Preferences/com.apple.loginwindow.plist'
+        AND key = 'autoLoginUser'
+    );
   critical: false
   webhooks_and_tickets_enabled: true
