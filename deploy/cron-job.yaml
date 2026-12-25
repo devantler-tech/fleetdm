@@ -4,7 +4,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: fleet-config
-  namespace: fleetdm
+  namespace: fleet-config
 spec:
   schedule: "23 */6 * * *"
   concurrencyPolicy: Forbid
@@ -38,7 +38,7 @@ spec:
                 - |
                   set -eu
                   umask 077
-                  printf 'contexts:\n  default:\n    address: http://fleetdm-service:8080\n    tls-skip-verify: true\n    token: %s\n' \
+                  printf 'contexts:\n  default:\n    address: http://fleetdm-service.fleetdm.svc.cluster.local:8080\n    tls-skip-verify: true\n    token: %s\n' \
                     "$(cat /etc/fleet/api-token)" >/tmp/fleet
                   FLEET_GLOBAL_ENROLL_SECRET="$(cat /etc/fleet/enroll-secret)"
                   export FLEET_GLOBAL_ENROLL_SECRET

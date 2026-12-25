@@ -2,5 +2,5 @@
 # enrollment, and the second exists only inside the cluster.
 exclude = [
   '^https://fleetdm\.platform\.devantler\.tech/?$',
-  '^http://fleetdm-service:8080/?$',
+  '^http://fleetdm-service\.fleetdm\.svc\.cluster\.local:8080/?$',
 ]
