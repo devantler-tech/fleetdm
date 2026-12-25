@@ -11,3 +11,4 @@
       AND CAST(value AS INT) > 0
       AND CAST(value AS INT) <= 900;
   critical: false
+  webhooks_and_tickets_enabled: true
