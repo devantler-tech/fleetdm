@@ -1,0 +1,6 @@
+# The Fleet server's own addresses. Neither can be reached from CI: the first opens with device
+# enrollment, and the second exists only inside the cluster.
+exclude = [
+  '^https://fleetdm\.platform\.devantler\.tech/?$',
+  '^http://fleetdm-service:8080/?$',
+]
