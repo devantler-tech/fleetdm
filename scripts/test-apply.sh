@@ -108,9 +108,9 @@ compare() {
   fi
 }
 
-# Fleet's API names the one automation of a policy. "other" is notifications.
+# Fleet's API names the one automation that a policy has.
 compare policies list \
-  "$(items policies | jq 'map_values(if .webhooks_and_tickets_enabled then .automation_type = "other" else . end |
+  "$(items policies | jq 'map_values(if .webhooks_and_tickets_enabled then .automation_type = "webhook_or_ticket" else . end |
     del(.webhooks_and_tickets_enabled))')" \
   "$(api policies | jq '.policies | map({(.name): .}) | add')"
 compare reports list "$(items reports)" "$(api reports | jq '.reports | map({(.name): .}) | add')"
