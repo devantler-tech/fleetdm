@@ -1,10 +1,52 @@
 ---
-# default.yml controls global settings and policies/reports that run on all hosts ("All fleets").
+# The whole Fleet configuration. The server runs Fleet's free tier, which has one set of settings for
+# all hosts: `fleetctl gitops` skips files for separate fleets there. Fleet resets every setting that
+# this file leaves out.
 
 policies:
+  - path: lib/macos/policies/disk-encryption.yml
+  - path: lib/macos/policies/firewall-enabled.yml
+  - path: lib/macos/policies/os-up-to-date.yml
+  - path: lib/macos/policies/gatekeeper-enabled.yml
+  - path: lib/macos/policies/sip-enabled.yml
+  - path: lib/macos/policies/guest-account-disabled.yml
+  - path: lib/macos/policies/auto-login-disabled.yml
+  - path: lib/macos/policies/remote-login-disabled.yml
+  - path: lib/macos/policies/automatic-updates-enabled.yml
+  - path: lib/macos/policies/screen-lock-enabled.yml
+
 reports:
+  - path: lib/macos/reports/homebrew-packages.yml
+  - path: lib/macos/reports/system-info.yml
+  - path: lib/macos/reports/failed-login-attempts.yml
+  - path: lib/macos/reports/disk-usage.yml
+  - path: lib/macos/reports/battery-health.yml
+  - path: lib/macos/reports/network-interfaces.yml
+  - path: lib/macos/reports/usb-devices.yml
+  - path: lib/macos/reports/top-processes.yml
+
+labels:
+  - path: lib/macos/labels/hosts.yml
+
 agent_options:
+  path: lib/all/agent-options.yml
+
 controls:
+  scripts:
+    - path: lib/macos/scripts/bootstrap-homebrew.sh
+    - path: lib/macos/scripts/install-cli-tools.sh
+    - path: lib/macos/scripts/install-vscode-extensions.sh
+    - path: lib/macos/scripts/deploy-dotfiles.sh
+  # Fleet refuses configuration profiles until Apple device management is turned on
+  # (README, "Apple MDM setup"). Uncomment them then.
+  # apple_settings:
+  #   configuration_profiles:
+  #     - path: lib/macos/configuration-profiles/security-baseline.mobileconfig
+  #     - path: lib/macos/configuration-profiles/dock-settings.mobileconfig
+  #     - path: lib/macos/configuration-profiles/finder-settings.mobileconfig
+  #     - path: lib/macos/configuration-profiles/energy-settings.mobileconfig
+  #     - path: lib/macos/configuration-profiles/login-window.mobileconfig
+
 org_settings:
   features:
     enable_host_users: true
@@ -21,8 +63,14 @@ org_settings:
   host_expiry_settings:
     host_expiry_enabled: true
     host_expiry_window: 30
-  fleet_desktop:
-    transparency_url: https://github.com/devantler-tech
+  activity_expiry_settings:
+    activity_expiry_enabled: false
+    preserve_host_activities_on_reenrollment: false
+  # Fleet sends no email, and its read-only GitOps mode needs the paid tier.
+  smtp_settings:
+    enable_smtp: false
+  gitops:
+    gitops_mode_enabled: false
   webhook_settings:
     host_status_webhook:
       enable_host_status_webhook: true
@@ -33,18 +81,10 @@ org_settings:
       enable_vulnerabilities_webhook: true
       destination_url: $FLEET_WEBHOOK_URL
       host_batch_size: 0
+    # Each policy opts in with `webhooks_and_tickets_enabled`.
     failing_policies_webhook:
       enable_failing_policies_webhook: true
       destination_url: $FLEET_WEBHOOK_URL
       host_batch_size: 0
-      policy_ids: []
-  # Uncomment and configure when ABM token is added via the Fleet UI.
-  # mdm:
-  #   apple_business_manager:
-  #     - organization_name: devantler-tech
-  #       macos_fleet: "💻 Workstations"
-  # SSO: uncomment and configure when an IdP is set up.
-  # See https://fleetdm.com/docs/configuration/yaml-files#sso-settings
-  # Requires SSO_ENTITY_ID and SSO_METADATA secrets in GitHub Actions.
   secrets:
     - secret: "$FLEET_GLOBAL_ENROLL_SECRET"

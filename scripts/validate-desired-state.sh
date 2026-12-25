@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Local checks of the Fleet desired state during private setup. The live dry
-# run in .github/workflows/ci.yaml is the gate for resuming configuration apply.
+# Local checks of the Fleet desired state that need no server. test-apply.sh applies it to a
+# throwaway Fleet server.
 #
 # Usage: validate-desired-state.sh [repository-root]
 # Exit: 0 all checks pass, 1 at least one check failed, 2 a required tool is missing.
@@ -32,10 +32,10 @@ fail() {
   failures=$((failures + 1))
 }
 
-# 1. Shell syntax and shellcheck for the apply script and the device scripts.
+# 1. Shell syntax and shellcheck for the device scripts.
 # A failed listing exits 2: read in a process substitution its status would be lost, and the checks
 # would pass on scripts they never examined.
-scripts=(gitops-fleets.sh)
+scripts=()
 listing="$(find lib -type f -name '*.sh' | sort)" || {
   echo "validate-desired-state: cannot list the device scripts under lib/" >&2
   exit 2
@@ -59,38 +59,22 @@ while IFS= read -r f; do
   yq e '.' "$f" >/dev/null 2>&1 || fail "YAML does not parse: $f"
 done <<<"$listing"
 
-# 3. Every path that the global or fleet files name resolves, relative to the
-#    file that names it. These paths are part of the apply contract (AGENTS.md).
-[ -f default.yml ] || fail "default.yml, the global configuration, is missing"
-for f in default.yml fleets/*.yml; do
-  [ -f "$f" ] || continue
-  dir="$(dirname "$f")"
-  paths="$(yq e '[.. | select(tag == "!!map" and has("path")) | .path] | .[]' "$f")" || {
-    fail "cannot read the paths $f names"
-    continue
-  }
+# 3. Every path that default.yml names exists. These paths are part of the apply contract
+#    (AGENTS.md).
+if [ -f default.yml ]; then
+  paths="$(yq e '[.. | select(tag == "!!map" and has("path")) | .path] | .[]' default.yml)" ||
+    fail "cannot read the paths default.yml names"
   while IFS= read -r p; do
     [ -n "$p" ] || continue
-    [ -e "$dir/$p" ] || fail "$f names a missing path: $p"
+    [ -e "$p" ] || fail "default.yml names a missing path: $p"
   done <<<"$paths"
-done
+else
+  fail "default.yml, the configuration, is missing"
+fi
 
-# 4. Every fleet file has a name, and no two share one: gitops-fleets.sh refuses a duplicate
-#    before it applies, so the server-free checks catch it first.
-names=""
-for f in fleets/*.yml; do
-  name="$(yq e '.name // ""' "$f")" || {
-    fail "cannot read the fleet name in $f"
-    continue
-  }
-  [ -n "$name" ] || {
-    fail "$f has no fleet name"
-    continue
-  }
-  names+="$name"$'\n'
-done
-duplicates="$(printf '%s' "$names" | sort | uniq -d)"
-[ -z "$duplicates" ] || fail "more than one fleet file uses the name: $duplicates"
+# 4. No file for a separate fleet: the free tier skips it, and fleetctl still reports success.
+fleets=(fleets/*.yml fleets/*.yaml)
+[ "${#fleets[@]}" -eq 0 ] || fail "separate fleets need Fleet's paid tier: ${fleets[*]}"
 
 if [ "$failures" -gt 0 ]; then
   echo "validate-desired-state: $failures check(s) failed" >&2

@@ -1,6 +1,5 @@
 ---
-# One target with macos_updates.minimum_version in fleets/workstations.yml:
-# change both together (README, "Switching it back on").
+# Fleet's free tier only reports the version; it cannot enforce an update.
 - name: macOS - Operating system up to date
   platform: darwin
   description: Checks that the macOS version is 15.4 or later.
@@ -8,3 +7,4 @@
   query: |
     SELECT 1 FROM os_version WHERE major > 15 OR (major = 15 AND minor >= 4);
   critical: false
+  webhooks_and_tickets_enabled: true

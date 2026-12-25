@@ -6,3 +6,4 @@
   query: |
     SELECT 1 FROM sharing_preferences WHERE screen_sharing = 0 AND remote_login = 0;
   critical: false
+  webhooks_and_tickets_enabled: true

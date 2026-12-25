@@ -7,9 +7,10 @@ records only repository-specific facts.
 
 ## What this repository owns
 
-This repository is the declarative Fleet configuration for the suite's managed devices. The global
-configuration, fleet definitions, policies, reports, scripts and configuration profiles are applied
-to Fleet as one desired-state bundle.
+This repository is the declarative Fleet configuration for the suite's managed devices. `default.yml`
+and the policies, reports, scripts and configuration profiles it names are applied to Fleet as one
+desired-state bundle. The server runs Fleet's free tier: declare nothing that needs Premium, because
+Fleet refuses it or skips it without failing.
 
 Read the repository visibility from GitHub before each run. While it is private, do not copy file
 contents, device or account details, validation output, or inventory into a public issue, project,
@@ -19,22 +20,24 @@ pull request, comment or report.
 
 ### Validation
 
-The full validation path is:
+CI runs two checks. Run both before opening a pull request; the second needs Docker.
+
+```sh
+bash scripts/validate-desired-state.sh # shell, YAML and referenced paths
+bash scripts/test-apply.sh             # applies to a throwaway Fleet server and reads it back
+```
+
+Keep the Fleet version in `scripts/test-apply.sh` equal to the server that Platform deploys.
+
+The live dry run is the gate for resuming apply. Report it as unverified until it passes against the
+approved endpoint:
 
 ```sh
 fleetctl config set --address "$FLEET_URL" --token "$FLEET_API_TOKEN"
-FLEET_DRY_RUN_ONLY=true ./gitops-fleets.sh
+fleetctl gitops -f default.yml --dry-run
 ```
 
-It requires `fleetctl`, the Fleet connection variables and the secret-backed variables consumed by
-the configuration. When restoring the pull-request dry run, use the same pinned upstream Fleet
-GitOps action as the apply workflow and set `dry-run-only: "true"`.
-
-Platform restored Fleet for private setup. While device rollout is paused, CI runs
-`bash scripts/validate-desired-state.sh` and its self-test in **Validate desired state (no server)**.
-It checks shell syntax, shellcheck, YAML parsing and referenced paths. Report the live Fleet dry run
-as unverified until it passes against the approved endpoint. The live dry run is the gate for
-resuming apply.
+It requires a `fleetctl` of the server's version and the variables that `default.yml` names.
 
 ### Apply flow
 
@@ -43,9 +46,8 @@ applies the configuration through the pinned upstream Fleet GitOps action. Resto
 and nightly schedule together with the pull-request dry-run job after live dry-run verification
 and rollout approval. Keep the guidance in the README and both workflows aligned.
 
-This repository has no package or tag release. A successful apply is the delivery event. Treat the
-`--delete-other-fleets` behavior as destructive: keep it enabled only when the complete intended
-fleet set is present and a live dry run has shown the deletion plan.
+This repository has no package or tag release. A successful apply is the delivery event. An apply is
+destructive: Fleet deletes what the files do not declare and resets every setting they leave out.
 
 ### Protected boundaries
 
@@ -57,7 +59,7 @@ fleet set is present and a live dry run has shown the deletion plan.
   per-user or per-device enrollment paths. Fleet scripts manage credential-free configuration.
 - Files under `lib/macos/scripts/` and `lib/macos/configuration-profiles/` execute on or configure
   managed devices. Changes require an explicit user outcome and review for security and recovery.
-- Paths referenced from the global or fleet YAML are part of the apply contract. Rename or remove a
+- Paths referenced from `default.yml` are part of the apply contract. Rename or remove a
   referenced policy, report, script or profile only in the same change that updates every reference.
 - Keep third-party actions pinned to immutable commit SHAs and preserve least-privilege workflow
   permissions. Dependabot (`.github/dependabot.yaml`) checks those pins for updates daily. Keep

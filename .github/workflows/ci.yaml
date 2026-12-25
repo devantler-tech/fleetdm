@@ -39,10 +39,25 @@ jobs:
       - name: 🧪 Check the server-free checks catch seeded defects
         run: bash scripts/test-validate-desired-state.sh
 
+  apply:
+    name: 🧪 Apply to a throwaway Fleet server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: 📑 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🧪 Apply the configuration and read it back
+        run: bash scripts/test-apply.sh
+
   ci-required-checks:
     name: CI - Required Checks
     runs-on: ubuntu-latest
-    needs: [desired-state, megalinter]
+    needs: [desired-state, apply, megalinter]
     if: always()
     permissions:
       actions: read
@@ -52,5 +67,6 @@ jobs:
         with:
           job-results: >-
             ${{ needs.desired-state.result }}
+            ${{ needs.apply.result }}
             ${{ needs.megalinter.result == 'success' && 'success' || 'failure' }}
           check-workflow-startup: "true"
