@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
-# Applies the configuration to a throwaway Fleet server on the free tier, as production runs it, and
-# reads it back. Needs Docker. Everything it starts is removed again.
+# Runs the job from deploy/, as the platform runs it, against a throwaway Fleet server on the free
+# tier, and reads the configuration back. Needs Docker and kubectl. Everything it starts is removed
+# again.
 
 set -euo pipefail
 
 # Keep Fleet's version equal to the server that platform deploys.
 fleet_image=fleetdm/fleet:v5.0.1@sha256:d275699e4c9697b241eda92d73c3716edac27c8e5a4336513761851161e7350c
-fleetctl_image=fleetdm/fleetctl:v5.0.1@sha256:d569d02b2959159601dcf15f2cbe615275717d5e01d80795816bb2b6403d5c66
 mysql_image=mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
 valkey_image=valkey/valkey:8-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
 
@@ -51,7 +51,7 @@ server_env=(
   -e "FLEET_SERVER_PRIVATE_KEY=$(openssl rand -hex 16)"
 )
 docker run --rm --network "$id" "${server_env[@]}" "$fleet_image" fleet prepare db --no-prompt
-docker run -d --name "$id-fleet" --network "$id" -p 127.0.0.1::8080 "${server_env[@]}" "$fleet_image" >/dev/null
+docker run -d --name "$id-fleet" --network "$id" --network-alias fleetdm-service -p 127.0.0.1::8080 "${server_env[@]}" "$fleet_image" >/dev/null
 url="http://$(docker port "$id-fleet" 8080/tcp)"
 wait_for fleet curl -fsS "$url/healthz"
 
@@ -61,28 +61,40 @@ token="$(jq -n --arg password "$password" '{
   org_info: {org_name: "test"}, server_url: "http://localhost:8080"}' |
   curl -fsS -d @- "$url/api/v1/setup" | jq -er .token)"
 
-# Placeholder values: nothing here reaches a real device or address.
-server_url=https://fleet.example.com
-webhook_url=https://example.com/webhook
+# What the platform mounts into the job: the published files, and the credentials.
 enroll_secret=test-enroll-secret-for-ci-only
+config="$work/config"
+mkdir -p "$config/..data" "$work/credentials"
+kubectl kustomize "$repo/deploy" >"$work/manifests.yaml"
+yq -o=json 'select(.kind == "ConfigMap") | .data' "$work/manifests.yaml" >"$work/data.json"
+jq -r 'keys[]' "$work/data.json" | while IFS= read -r file; do
+  # Kubernetes mounts a ConfigMap as links, too.
+  jq -j --arg file "$file" '.[$file]' "$work/data.json" >"$config/..data/$file"
+  ln -s "..data/$file" "$config/$file"
+done
+printf '%s' "$token" >"$work/credentials/api-token"
+printf '%s' "$enroll_secret" >"$work/credentials/enroll-secret"
+chmod -R a+rX "$work"
 
-gitops() {
-  # In the server's network namespace: fleetctl allows plain HTTP to localhost only.
-  docker run --rm --network "container:$id-fleet" -v "$repo:/repo:ro" -w /repo --entrypoint sh \
-    -e "TOKEN=$token" -e "FLEET_URL=$server_url" -e "FLEET_WEBHOOK_URL=$webhook_url" \
-    -e "FLEET_GLOBAL_ENROLL_SECRET=$enroll_secret" \
-    "$fleetctl_image" -c '
-      fleetctl config set --config /tmp/fleet --address http://localhost:8080 --token "$TOKEN" >/dev/null
-      fleetctl gitops --config /tmp/fleet -f default.yml "$@"' gitops "$@" 2>&1 | tee "$work/log"
+job="$(yq -o=json 'select(.kind == "CronJob") | .spec.jobTemplate.spec.template.spec' "$work/manifests.yaml")"
+image="$(jq -er '.containers[0].image' <<<"$job")"
+script="$(jq -er '.containers[0].command | if .[0:2] == ["sh", "-c"] and length == 3 then .[2] else empty end' <<<"$job")"
+user="$(jq -er '.securityContext.runAsUser' <<<"$job")"
+env=()
+while IFS= read -r pair; do
+  env+=(-e "$pair")
+done < <(jq -r '.containers[0].env[] | "\(.name)=\(.value)"' <<<"$job")
+# Twice: applying the same files again must work.
+for _ in 1 2; do
+  docker run --rm --network "$id" --user "$user:$user" --read-only --tmpfs /tmp:mode=1777 "${env[@]}" -e APPLY=true \
+    -v "$config:/config:ro" -v "$work/credentials:/etc/fleet:ro" --entrypoint sh "$image" -c "$script" 2>&1 |
+    tee "$work/log"
   # fleetctl reports success for a file it skipped.
   if grep -F '[!] skipping' "$work/log"; then
     echo "test-apply: Fleet skipped part of the configuration" >&2
     exit 1
   fi
-}
-gitops --dry-run
-gitops
-gitops
+done
 
 api() {
   curl -fsS -H "Authorization: Bearer $token" "$url/api/v1/fleet/$1"
@@ -91,8 +103,8 @@ api() {
 # items prints the entries of the files that a section of default.yml names, keyed by name.
 items() {
   local file
-  yq -r ".$1[].path" "$repo/default.yml" | while IFS= read -r file; do
-    yq -o=json '.' "$repo/$file"
+  yq -r ".$1[].path" "$config/default.yml" | while IFS= read -r file; do
+    yq -o=json '.' "$config/$file"
   done | jq -s 'add | map({(.name): .}) | add'
 }
 
@@ -118,22 +130,19 @@ compare reports list "$(items reports)" "$(api reports | jq '.reports | map({(.n
 compare labels list "$(items labels)" \
   "$(api labels | jq '.labels | map(select(.label_type == "regular") | {(.name): .}) | add')"
 compare scripts list \
-  "$(yq -r '.controls.scripts[].path' "$repo/default.yml" | while IFS= read -r file; do
-    jq -n --arg name "${file##*/}" --rawfile content "$repo/$file" '{($name): {content: $content}}'
+  "$(yq -r '.controls.scripts[].path' "$config/default.yml" | while IFS= read -r file; do
+    jq -n --arg name "$file" --rawfile content "$config/$file" '{($name): {content: $content}}'
   done | jq -s add)" \
   "$(api scripts | jq -r '.scripts[] | "\(.id) \(.name)"' | while read -r script name; do
     api "scripts/$script?alt=media" | jq -Rs --arg name "$name" '{($name): {content: .}}'
   done | jq -s add)"
 
-config="$(api config)"
-compare "agent options" values "$(yq -o=json '.' "$repo/$(yq '.agent_options.path' "$repo/default.yml")")" \
-  "$(jq .agent_options <<<"$config")"
-compare "organization settings" values \
-  "$(yq -o=json '.org_settings | del(.secrets)' "$repo/default.yml" |
-    jq --arg server "$server_url" --arg webhook "$webhook_url" \
-      'walk(if . == "$FLEET_URL" then $server elif . == "$FLEET_WEBHOOK_URL" then $webhook else . end)')" "$config"
+settings="$(api config)"
+compare "agent options" values "$(yq -o=json '.' "$config/$(yq '.agent_options.path' "$config/default.yml")")" \
+  "$(jq .agent_options <<<"$settings")"
+compare "organization settings" values "$(yq -o=json '.org_settings | del(.secrets)' "$config/default.yml")" "$settings"
 compare "enroll secrets" values \
-  "$(yq -o=json '.org_settings.secrets' "$repo/default.yml" |
+  "$(yq -o=json '.org_settings.secrets' "$config/default.yml" |
     jq --arg secret "$enroll_secret" 'map(.secret | if . == "$FLEET_GLOBAL_ENROLL_SECRET" then $secret else . end)')" \
   "$(api spec/enroll_secret | jq '.spec.secrets | map(.secret)')"
 exit "$((failures > 0))"

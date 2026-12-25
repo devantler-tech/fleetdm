@@ -1,0 +1,68 @@
+---
+# The whole Fleet configuration. The server runs Fleet's free tier, which has one set of settings for
+# all hosts: `fleetctl gitops` skips files for separate fleets there. Fleet resets every setting that
+# this file leaves out.
+
+policies:
+  - path: policies.yml
+
+reports:
+  - path: reports.yml
+
+labels:
+  - path: labels.yml
+
+agent_options:
+  path: agent-options.yml
+
+controls:
+  scripts:
+    - path: bootstrap-homebrew.sh
+    - path: install-cli-tools.sh
+    - path: install-vscode-extensions.sh
+    - path: deploy-dotfiles.sh
+  # Fleet refuses configuration profiles until Apple device management is turned on
+  # (README, "Apple MDM setup"). Uncomment them then.
+  # apple_settings:
+  #   configuration_profiles:
+  #     - path: security-baseline.mobileconfig
+  #     - path: dock-settings.mobileconfig
+  #     - path: finder-settings.mobileconfig
+  #     - path: energy-settings.mobileconfig
+  #     - path: login-window.mobileconfig
+
+org_settings:
+  features:
+    enable_host_users: true
+    enable_software_inventory: true
+  server_settings:
+    server_url: https://fleetdm.platform.devantler.tech
+    enable_analytics: true
+    ai_features_disabled: false
+    live_reporting_disabled: false
+    report_cap: 1000
+  org_info:
+    org_name: devantler-tech
+    contact_url: https://github.com/devantler-tech
+  host_expiry_settings:
+    host_expiry_enabled: true
+    host_expiry_window: 30
+  activity_expiry_settings:
+    activity_expiry_enabled: false
+    preserve_host_activities_on_reenrollment: false
+  # Fleet sends no email, and its read-only GitOps mode needs the paid tier.
+  smtp_settings:
+    enable_smtp: false
+  gitops:
+    gitops_mode_enabled: false
+  # Off until there is an address to send notifications to (#4). Each policy already opts in with
+  # `webhooks_and_tickets_enabled`.
+  webhook_settings:
+    host_status_webhook:
+      enable_host_status_webhook: false
+    vulnerabilities_webhook:
+      enable_vulnerabilities_webhook: false
+    failing_policies_webhook:
+      enable_failing_policies_webhook: false
+  secrets:
+    - secret: "$FLEET_GLOBAL_ENROLL_SECRET"

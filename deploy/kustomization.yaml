@@ -1,0 +1,20 @@
+---
+# What the platform applies. Each release publishes this directory as a signed artifact.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fleetdm
+resources:
+  - cron-job.yaml
+configMapGenerator:
+  # A ConfigMap has no directories, so all files of the configuration sit side by side.
+  - name: fleet-config
+    files:
+      - config/default.yml
+      - config/policies.yml
+      - config/reports.yml
+      - config/labels.yml
+      - config/agent-options.yml
+      - config/bootstrap-homebrew.sh
+      - config/install-cli-tools.sh
+      - config/install-vscode-extensions.sh
+      - config/deploy-dotfiles.sh

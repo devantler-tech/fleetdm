@@ -1,6 +1,6 @@
 ---
 # Seconds a script may run on a host. The default of 300 is too short for the
-# first run of lib/macos/scripts/install-cli-tools.sh.
+# first run of install-cli-tools.sh.
 script_execution_timeout: 3600
 config:
   decorators:

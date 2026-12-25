@@ -1,9 +1,0 @@
----
-- name: macOS - Remote login and screen sharing disabled
-  platform: darwin
-  description: Checks that Remote Login (SSH) and Screen Sharing are disabled to reduce the attack surface.
-  resolution: "Open System Settings > General > Sharing and turn off Remote Login and Screen Sharing."
-  query: |
-    SELECT 1 FROM sharing_preferences WHERE screen_sharing = 0 AND remote_login = 0;
-  critical: false
-  webhooks_and_tickets_enabled: true

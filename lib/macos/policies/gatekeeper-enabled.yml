@@ -1,9 +1,0 @@
----
-- name: macOS - Gatekeeper enabled
-  platform: darwin
-  description: Checks that Gatekeeper is enabled to verify downloaded applications.
-  resolution: "Open System Settings > Privacy & Security and set 'Allow applications downloaded from' to 'App Store and identified developers'."
-  query: |
-    SELECT 1 FROM gatekeeper WHERE assessments_enabled = 1;
-  critical: false
-  webhooks_and_tickets_enabled: true
