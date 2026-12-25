@@ -36,8 +36,8 @@ fail() {
 # A failed listing exits 2: read in a process substitution its status would be lost, and the checks
 # would pass on scripts they never examined.
 scripts=()
-listing="$(find lib -type f -name '*.sh' | sort)" || {
-  echo "validate-desired-state: cannot list the device scripts under lib/" >&2
+listing="$(find deploy/config -type f -name '*.sh' | sort)" || {
+  echo "validate-desired-state: cannot list the device scripts under deploy/config/" >&2
   exit 2
 }
 while IFS= read -r f; do
@@ -61,19 +61,21 @@ done <<<"$listing"
 
 # 3. Every path that default.yml names exists. These paths are part of the apply contract
 #    (AGENTS.md).
-if [ -f default.yml ]; then
-  paths="$(yq e '[.. | select(tag == "!!map" and has("path")) | .path] | .[]' default.yml)" ||
+if [ -f deploy/config/default.yml ]; then
+  paths="$(yq e '[.. | select(tag == "!!map" and has("path")) | .path] | .[]' deploy/config/default.yml)" ||
     fail "cannot read the paths default.yml names"
   while IFS= read -r p; do
     [ -n "$p" ] || continue
-    [ -e "$p" ] || fail "default.yml names a missing path: $p"
+    [ -e "deploy/config/$p" ] || fail "default.yml names a missing path: $p"
+    FILE="config/$p" yq -e '.configMapGenerator[0].files | contains([strenv(FILE)])' deploy/kustomization.yaml >/dev/null 2>&1 ||
+      fail "deploy/kustomization.yaml does not publish a file that default.yml names: $p"
   done <<<"$paths"
 else
   fail "default.yml, the configuration, is missing"
 fi
 
 # 4. No file for a separate fleet: the free tier skips it, and fleetctl still reports success.
-fleets=(fleets/*.yml fleets/*.yaml)
+fleets=(fleets/*.yml fleets/*.yaml deploy/config/fleets/*)
 [ "${#fleets[@]}" -eq 0 ] || fail "separate fleets need Fleet's paid tier: ${fleets[*]}"
 
 if [ "$failures" -gt 0 ]; then

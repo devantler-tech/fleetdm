@@ -45,40 +45,45 @@ expect "current tree passes" 0 "$(run "$dir")"
 
 # 2. A shell syntax error in a device script fails.
 dir="$(fresh shell-syntax)"
-printf 'if then\n' >>"$dir/lib/macos/scripts/bootstrap-homebrew.sh"
+printf 'if then\n' >>"$dir/deploy/config/bootstrap-homebrew.sh"
 expect "shell syntax error fails" 1 "$(run "$dir")"
 
 # 3. A shellcheck warning (SC2046, unquoted command substitution) in a device
 #    script fails. SC2046 still fires under the scripts' strict mode, unlike SC2164.
 dir="$(fresh shellcheck)"
-cat >>"$dir/lib/macos/scripts/deploy-dotfiles.sh" <<'SHELLCHECK_FIXTURE'
+cat >>"$dir/deploy/config/deploy-dotfiles.sh" <<'SHELLCHECK_FIXTURE'
 echo $(date)
 SHELLCHECK_FIXTURE
 expect "shellcheck warning fails" 1 "$(run "$dir")"
 
 # 4. A malformed YAML file fails.
 dir="$(fresh malformed-yaml)"
-printf 'key: [unclosed\n' >"$dir/lib/seeded-broken.yml"
+printf 'key: [unclosed\n' >"$dir/deploy/config/seeded-broken.yml"
 expect "malformed YAML fails" 1 "$(run "$dir")"
 
 # 5. A path the configuration names, but which does not exist, fails.
 dir="$(fresh missing-path)"
-sed -i.bak 's#lib/all/agent-options.yml#lib/all/seeded-missing.yml#' "$dir/default.yml"
+rm "$dir/deploy/config/agent-options.yml"
 expect "missing referenced path fails" 1 "$(run "$dir")"
+
+# 5b. A file that the configuration names, but the release leaves out, fails.
+dir="$(fresh unpublished-path)"
+sed -i.bak '/config\/agent-options.yml/d' "$dir/deploy/kustomization.yaml"
+expect "unpublished path fails" 1 "$(run "$dir")"
 
 # 6. A missing global configuration file fails.
 dir="$(fresh no-default)"
-rm "$dir/default.yml"
+rm "$dir/deploy/config/default.yml"
 expect "missing default.yml fails" 1 "$(run "$dir")"
 
 # 7. A device-script directory that cannot be listed fails closed with exit 2, never a pass on the
 #    scripts it could not see. Root ignores the permission, so the scenario is skipped there.
 if [ "$(id -u)" -ne 0 ]; then
   dir="$(fresh inaccessible-directory)"
-  mkdir "$dir/lib/sealed"
-  chmod 000 "$dir/lib/sealed"
+  mkdir "$dir/deploy/config/sealed"
+  chmod 000 "$dir/deploy/config/sealed"
   expect "inaccessible script directory fails closed" 2 "$(run "$dir")"
-  chmod 700 "$dir/lib/sealed"
+  chmod 700 "$dir/deploy/config/sealed"
 fi
 
 # 8. A missing required tool fails closed with exit 2, never a pass.

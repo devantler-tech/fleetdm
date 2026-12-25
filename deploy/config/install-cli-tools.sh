@@ -97,7 +97,7 @@ TAP_FORMULAE=(
 )
 
 # This run installs many tools. The fleet's agent options raise the script
-# timeout for it (script_execution_timeout in lib/all/agent-options.yml).
+# timeout for it (script_execution_timeout in agent-options.yml).
 echo "Installing CLI tools..."
 FAILED=0
 for formula in "${FORMULAE[@]}" "${TAP_FORMULAE[@]}"; do

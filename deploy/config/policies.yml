@@ -1,0 +1,113 @@
+---
+- name: macOS - Disk encryption (FileVault) enabled
+  platform: darwin
+  description: Checks that FileVault disk encryption is enabled on macOS devices.
+  resolution: "Open System Settings > Privacy & Security > FileVault and turn on FileVault."
+  query: |
+    SELECT 1 FROM disk_encryption WHERE user_uuid IS NOT '' AND filevault_status = 'on' LIMIT 1;
+  critical: false
+  webhooks_and_tickets_enabled: true
+- name: macOS - Firewall enabled
+  platform: darwin
+  description: Checks that the macOS Application Layer Firewall (ALF) is enabled.
+  resolution: "Open System Settings > Network > Firewall and turn on Firewall."
+  query: |
+    SELECT 1 FROM alf WHERE global_state >= 1;
+  critical: false
+  webhooks_and_tickets_enabled: true
+# Fleet's free tier only reports the version; it cannot enforce an update.
+- name: macOS - Operating system up to date
+  platform: darwin
+  description: Checks that the macOS version is 15.4 or later.
+  resolution: "Open System Settings > General > Software Update and install the latest macOS version."
+  query: |
+    SELECT 1 FROM os_version WHERE major > 15 OR (major = 15 AND minor >= 4);
+  critical: false
+  webhooks_and_tickets_enabled: true
+- name: macOS - Gatekeeper enabled
+  platform: darwin
+  description: Checks that Gatekeeper is enabled to verify downloaded applications.
+  resolution: "Open System Settings > Privacy & Security and set 'Allow applications downloaded from' to 'App Store and identified developers'."
+  query: |
+    SELECT 1 FROM gatekeeper WHERE assessments_enabled = 1;
+  critical: false
+  webhooks_and_tickets_enabled: true
+- name: macOS - System Integrity Protection (SIP) enabled
+  platform: darwin
+  description: Checks that System Integrity Protection is enabled to protect critical system files.
+  resolution: "Restart in Recovery Mode (hold Command+R on boot) and run 'csrutil enable' in Terminal."
+  query: |
+    SELECT 1 FROM sip_config WHERE config_flag = 'sip' AND enabled = 1;
+  critical: false
+  webhooks_and_tickets_enabled: true
+- name: macOS - Guest account disabled
+  platform: darwin
+  description: Checks that a configuration profile disables the guest account, or that it is off on the Mac itself.
+  resolution: "Open System Settings > Users & Groups and turn off Guest User."
+  query: |
+    SELECT 1
+    WHERE EXISTS (
+      SELECT 1 FROM managed_policies
+      WHERE domain = 'com.apple.MCX'
+        AND username = ''
+        AND name = 'DisableGuestAccount'
+        AND CAST(value AS INT) = 1
+    ) OR NOT EXISTS (
+      SELECT 1 FROM plist
+      WHERE path = '/Library/Preferences/com.apple.loginwindow.plist'
+        AND key = 'GuestEnabled'
+        AND value = '1'
+    );
+  critical: false
+  webhooks_and_tickets_enabled: true
+- name: macOS - Auto-login disabled
+  platform: darwin
+  description: Checks that a configuration profile disables automatic login, or that no user is set to log in automatically.
+  resolution: "Open System Settings > Users & Groups and turn off 'Automatically log in as'."
+  query: |
+    SELECT 1
+    WHERE EXISTS (
+      SELECT 1 FROM managed_policies
+      WHERE domain = 'com.apple.loginwindow'
+        AND username = ''
+        AND name = 'com.apple.login.mcx.DisableAutoLoginClient'
+        AND CAST(value AS INT) = 1
+    ) OR NOT EXISTS (
+      SELECT 1 FROM plist
+      WHERE path = '/Library/Preferences/com.apple.loginwindow.plist'
+        AND key = 'autoLoginUser'
+    );
+  critical: false
+  webhooks_and_tickets_enabled: true
+- name: macOS - Remote login and screen sharing disabled
+  platform: darwin
+  description: Checks that Remote Login (SSH) and Screen Sharing are disabled to reduce the attack surface.
+  resolution: "Open System Settings > General > Sharing and turn off Remote Login and Screen Sharing."
+  query: |
+    SELECT 1 FROM sharing_preferences WHERE screen_sharing = 0 AND remote_login = 0;
+  critical: false
+  webhooks_and_tickets_enabled: true
+- name: macOS - Automatic software updates enabled
+  platform: darwin
+  description: Checks that automatic checking for macOS software updates is enabled.
+  resolution: "Open System Settings > General > Software Update > Automatic Updates and enable 'Check for updates'."
+  query: |
+    SELECT 1 FROM plist
+    WHERE path = '/Library/Preferences/com.apple.SoftwareUpdate.plist'
+      AND key = 'AutomaticCheckEnabled'
+      AND value = '1';
+  critical: false
+  webhooks_and_tickets_enabled: true
+- name: macOS - Screen lock enabled
+  platform: darwin
+  description: Checks that a screen saver idle time is configured to activate within 15 minutes.
+  resolution: "Deploy the security-baseline configuration profile with screensaver idleTime set."
+  query: |
+    SELECT 1 FROM managed_policies
+    WHERE domain = 'com.apple.screensaver'
+      AND username = ''
+      AND name = 'idleTime'
+      AND CAST(value AS INT) > 0
+      AND CAST(value AS INT) <= 900;
+  critical: false
+  webhooks_and_tickets_enabled: true

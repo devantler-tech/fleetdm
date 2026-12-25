@@ -1,9 +1,0 @@
----
-- name: macOS - Disk encryption (FileVault) enabled
-  platform: darwin
-  description: Checks that FileVault disk encryption is enabled on macOS devices.
-  resolution: "Open System Settings > Privacy & Security > FileVault and turn on FileVault."
-  query: |
-    SELECT 1 FROM disk_encryption WHERE user_uuid IS NOT '' AND filevault_status = 'on' LIMIT 1;
-  critical: false
-  webhooks_and_tickets_enabled: true

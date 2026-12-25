@@ -1,0 +1,32 @@
+---
+name: 🚀 CD
+
+"on":
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: publish-verified-${{ github.repository }}
+      queue: max
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 📦 Publish the signed manifests
+        uses: devantler-tech/.github/actions/publish-app@ec3f8c93253b92d0211a23b2e562c63824fff71e # v27.3.3
+        with:
+          mode: manifests

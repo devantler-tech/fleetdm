@@ -1,0 +1,116 @@
+---
+- name: macOS - Homebrew packages
+  platform: darwin
+  description: Lists all Homebrew packages installed on the device.
+  query: |
+    SELECT name, version, path FROM homebrew_packages;
+  interval: 3600
+  observer_can_run: true
+  automations_enabled: true
+- name: macOS - System information
+  platform: darwin
+  description: Collects hardware model, CPU, memory, and OS version for inventory.
+  query: |
+    SELECT
+      s.computer_name,
+      s.hardware_model,
+      s.hardware_serial,
+      s.cpu_brand,
+      s.cpu_logical_cores,
+      s.physical_memory,
+      o.version AS os_version,
+      o.build AS os_build
+    FROM system_info s
+    JOIN os_version o;
+  interval: 86400
+  observer_can_run: true
+  automations_enabled: true
+- name: macOS - Failed login attempts
+  description: Users with at least one failed login attempt and the timestamp of the last failure.
+  query: |
+    SELECT
+      users.username,
+      account_policy_data.failed_login_count,
+      account_policy_data.failed_login_timestamp
+    FROM users
+    INNER JOIN account_policy_data USING (uid)
+    WHERE account_policy_data.failed_login_count > 0;
+  platform: darwin
+  interval: 3600
+  observer_can_run: false
+  automations_enabled: true
+- name: macOS - Disk usage
+  description: Reports mounted filesystem usage including free space percentage.
+  query: |
+    SELECT
+      path,
+      type,
+      blocks_size,
+      blocks,
+      blocks_free,
+      blocks_available,
+      ROUND(100.0 * blocks_available / blocks, 1) AS percent_free
+    FROM mounts
+    WHERE path = '/';
+  platform: darwin
+  interval: 86400
+  observer_can_run: true
+  automations_enabled: true
+- name: macOS - Battery health
+  description: Collects battery cycle count, condition, and health percentage for portable Macs.
+  query: |
+    SELECT
+      cycle_count,
+      condition,
+      health AS health_percent,
+      max_capacity,
+      designed_capacity
+    FROM battery;
+  platform: darwin
+  interval: 86400
+  observer_can_run: true
+  automations_enabled: true
+- name: macOS - Network interfaces
+  description: Collects active network interface addresses for inventory.
+  query: |
+    SELECT
+      interface,
+      address,
+      type
+    FROM interface_addresses
+    WHERE interface NOT IN ('lo0', 'awdl0', 'llw0', 'utun0', 'utun1', 'utun2')
+      AND address != '';
+  platform: darwin
+  interval: 86400
+  observer_can_run: true
+  automations_enabled: true
+- name: macOS - USB devices
+  description: Collects currently connected USB devices.
+  query: |
+    SELECT
+      vendor,
+      model,
+      vendor_id,
+      model_id,
+      serial,
+      removable
+    FROM usb_devices;
+  platform: darwin
+  interval: 3600
+  observer_can_run: true
+  automations_enabled: true
+- name: macOS - Top processes by CPU
+  description: Collects the top 20 processes by CPU time used since they started, for performance monitoring.
+  query: |
+    SELECT
+      name,
+      pid,
+      resident_size / (1024 * 1024) AS memory_mb,
+      user_time + system_time AS cpu_time_ms
+    FROM processes
+    ORDER BY cpu_time_ms DESC
+    LIMIT 20;
+  platform: darwin
+  interval: 3600
+  observer_can_run: true
+  automations_enabled: true

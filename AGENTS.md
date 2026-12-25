@@ -7,7 +7,7 @@ records only repository-specific facts.
 
 ## What this repository owns
 
-This repository is the declarative Fleet configuration for the suite's managed devices. `default.yml`
+This repository is the declarative Fleet configuration for the suite's managed devices. `deploy/config/default.yml`
 and the policies, reports, scripts and configuration profiles it names are applied to Fleet as one
 desired-state bundle. The server runs Fleet's free tier: declare nothing that needs Premium, because
 Fleet refuses it or skips it without failing.
@@ -20,47 +20,36 @@ pull request, comment or report.
 
 ### Validation
 
-CI runs two checks. Run both before opening a pull request; the second needs Docker.
+CI runs two checks. Run both before opening a pull request; the second needs Docker and `kubectl`.
 
 ```sh
 bash scripts/validate-desired-state.sh # shell, YAML and referenced paths
-bash scripts/test-apply.sh             # applies to a throwaway Fleet server and reads it back
+bash scripts/test-apply.sh             # runs the job against a throwaway Fleet server and reads it back
 ```
 
-Keep the Fleet version in `scripts/test-apply.sh` equal to the server that Platform deploys.
-
-The live dry run is the gate for resuming apply. Report it as unverified until it passes against the
-approved endpoint:
-
-```sh
-fleetctl config set --address "$FLEET_URL" --token "$FLEET_API_TOKEN"
-fleetctl gitops -f default.yml --dry-run
-```
-
-It requires a `fleetctl` of the server's version and the variables that `default.yml` names.
+Keep the version in `deploy/cron-job.yaml` and `scripts/test-apply.sh` equal to the server that
+Platform deploys.
 
 ### Apply flow
 
-`.github/workflows/workflow.yml` is the apply path. It currently runs only by manual dispatch and
-applies the configuration through the pinned upstream Fleet GitOps action. Restore its `main` push
-and nightly schedule together with the pull-request dry-run job after live dry-run verification
-and rollout approval. Keep the guidance in the README and both workflows aligned.
+A `fix` or `feat` commit on `main` makes a release: `release.yaml` tags it, and `cd.yaml` publishes
+`deploy/` as a signed artifact. Platform applies the newest release, and its job runs
+`fleetctl gitops` every six hours. The platform side waits for the rollout approval.
 
-This repository has no package or tag release. A successful apply is the delivery event. An apply is
-destructive: Fleet deletes what the files do not declare and resets every setting they leave out.
+An apply is destructive: Fleet deletes what the files do not declare and resets every setting they
+leave out. Every file that `default.yml` names must also be listed in `deploy/kustomization.yaml`.
 
 ### Protected boundaries
 
 - No tracked file is generated. Edit the desired-state files directly; do not introduce generated
   copies as competing sources of truth.
 - Never commit Fleet tokens, enrollment secrets, webhook URLs, device identifiers or exported live
-  inventory. Workflows receive credentials only through GitHub Actions secrets.
+  inventory. The job reads its credentials from a Secret that Platform creates from OpenBao.
 - Provision SSH keys, Kubernetes credentials and Talos credentials through their approved
   per-user or per-device enrollment paths. Fleet scripts manage credential-free configuration.
-- Files under `lib/macos/scripts/` and `lib/macos/configuration-profiles/` execute on or configure
-  managed devices. Changes require an explicit user outcome and review for security and recovery.
+- The `*.sh` and `*.mobileconfig` files in `deploy/config/` execute on or configure managed devices.
+  Changes require an explicit user outcome and review for security and recovery.
 - Paths referenced from `default.yml` are part of the apply contract. Rename or remove a
-  referenced policy, report, script or profile only in the same change that updates every reference.
+  referenced file only in the same change that updates every reference.
 - Keep third-party actions pinned to immutable commit SHAs and preserve least-privilege workflow
-  permissions. Dependabot (`.github/dependabot.yaml`) checks those pins for updates daily. Keep
-  the apply and dry-run Fleet action pins identical when both jobs are active.
+  permissions. Dependabot (`.github/dependabot.yaml`) checks those pins for updates daily.
