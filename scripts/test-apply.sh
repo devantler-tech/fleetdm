@@ -17,7 +17,7 @@ work="$(mktemp -d)"
 
 # shellcheck disable=SC2329 # The trap runs it.
 cleanup() {
-  docker rm -f "$id-fleet" "$id-mysql" "$id-valkey" >/dev/null 2>&1 || true
+  docker rm -fv "$id-fleet" "$id-mysql" "$id-valkey" >/dev/null 2>&1 || true
   docker network rm "$id" >/dev/null 2>&1 || true
   rm -rf "$work"
 }
@@ -62,11 +62,14 @@ token="$(jq -n --arg password "$password" '{
   curl -fsS -d @- "$url/api/v1/setup" | jq -er .token)"
 
 # Placeholder values: nothing here reaches a real device or address.
+server_url=https://fleet.example.com
+webhook_url=https://example.com/webhook
+
 gitops() {
   # In the server's network namespace: fleetctl allows plain HTTP to localhost only.
   docker run --rm --network "container:$id-fleet" -v "$repo:/repo:ro" -w /repo --entrypoint sh \
-    -e "TOKEN=$token" -e FLEET_URL=https://fleet.example.com \
-    -e FLEET_WEBHOOK_URL=https://example.com/webhook -e FLEET_GLOBAL_ENROLL_SECRET=test-enroll-secret-for-ci-only \
+    -e "TOKEN=$token" -e "FLEET_URL=$server_url" -e "FLEET_WEBHOOK_URL=$webhook_url" \
+    -e FLEET_GLOBAL_ENROLL_SECRET=test-enroll-secret-for-ci-only \
     "$fleetctl_image" -c '
       fleetctl config set --config /tmp/fleet --address http://localhost:8080 --token "$TOKEN" >/dev/null
       fleetctl gitops --config /tmp/fleet -f default.yml "$@"' gitops "$@" 2>&1 | tee "$work/log"
@@ -80,25 +83,48 @@ gitops --dry-run
 gitops
 gitops
 
-failures=0
-count() {
-  local what="$1" want="$2" got="$3"
-  if [ "$got" = "$want" ]; then
-    echo "ok   $what: $got"
-  else
-    echo "FAIL $what: Fleet has $got, the files declare $want" >&2
-    failures=$((failures + 1))
-  fi
-}
 api() {
   curl -fsS -H "Authorization: Bearer $token" "$url/api/v1/fleet/$1"
 }
-declared() {
-  yq ea '[.[]] | length' "$repo"/lib/macos/"$1"/*.yml
+
+# items prints the entries of the files that a section of default.yml names, keyed by name.
+items() {
+  local file
+  yq -r ".$1[].path" "$repo/default.yml" | while IFS= read -r file; do
+    yq -o=json '.' "$repo/$file"
+  done | jq -s 'add | map({(.name): .}) | add'
 }
-policies="$(api policies)"
-count policies "$(declared policies)" "$(jq '.policies | length' <<<"$policies")"
-count reports "$(declared reports)" "$(api reports | jq '.reports | length')"
-count scripts "$(find "$repo/lib/macos/scripts" -name '*.sh' | wc -l | tr -d ' ')" "$(api scripts | jq '.scripts | length')"
-count labels "$(declared labels)" "$(api labels | jq '[.labels[] | select(.label_type == "regular")] | length')"
+
+failures=0
+compare() {
+  local what="$1" kind="$2" declared="$3" stored="$4" differences
+  differences="$(jq -nr --arg kind "$kind" --argjson declared "$declared" --argjson stored "$stored" \
+    -f "$repo/scripts/differences.jq")"
+  if [ -z "$differences" ]; then
+    echo "ok   $what: $(jq length <<<"$declared") as declared"
+  else
+    printf 'FAIL %s\n%s\n' "$what" "$differences" >&2
+    failures=$((failures + 1))
+  fi
+}
+
+# Fleet's API names the one automation of a policy. "other" is notifications.
+compare policies list \
+  "$(items policies | jq 'map_values(if .webhooks_and_tickets_enabled then .automation_type = "other" else . end |
+    del(.webhooks_and_tickets_enabled))')" \
+  "$(api policies | jq '.policies | map({(.name): .}) | add')"
+compare reports list "$(items reports)" "$(api reports | jq '.reports | map({(.name): .}) | add')"
+compare labels list "$(items labels)" \
+  "$(api labels | jq '.labels | map(select(.label_type == "regular") | {(.name): .}) | add')"
+compare scripts list \
+  "$(yq -o=json '.controls.scripts' "$repo/default.yml" | jq 'map(.path | sub(".*/"; "") | {(.): {name: .}}) | add')" \
+  "$(api scripts | jq '.scripts | map({(.name): .}) | add')"
+
+config="$(api config)"
+compare "agent options" values "$(yq -o=json '.' "$repo/$(yq '.agent_options.path' "$repo/default.yml")")" \
+  "$(jq .agent_options <<<"$config")"
+compare "organization settings" values \
+  "$(yq -o=json '.org_settings | del(.secrets)' "$repo/default.yml" |
+    jq --arg server "$server_url" --arg webhook "$webhook_url" \
+      'walk(if . == "$FLEET_URL" then $server elif . == "$FLEET_WEBHOOK_URL" then $webhook else . end)')" "$config"
 exit "$((failures > 0))"
