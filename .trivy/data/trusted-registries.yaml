@@ -1,0 +1,6 @@
+---
+# Registries this repository may pull images from. Without a list, Trivy (KSV-0125) trusts only the
+# Azure, AWS and Google registries. Fleet publishes its images on Docker Hub.
+ksv0125:
+  trusted_registries:
+    - docker.io

@@ -80,9 +80,13 @@ job="$(yq -o=json 'select(.kind == "CronJob") | .spec.jobTemplate.spec.template.
 image="$(jq -er '.containers[0].image' <<<"$job")"
 script="$(jq -er '.containers[0].command | if .[0:2] == ["sh", "-c"] and length == 3 then .[2] else empty end' <<<"$job")"
 user="$(jq -er '.securityContext.runAsUser' <<<"$job")"
+env=()
+while IFS= read -r pair; do
+  env+=(-e "$pair")
+done < <(jq -r '.containers[0].env[] | "\(.name)=\(.value)"' <<<"$job")
 # Twice: applying the same files again must work.
 for _ in 1 2; do
-  docker run --rm --network "$id" --user "$user:$user" --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp \
+  docker run --rm --network "$id" --user "$user:$user" --read-only --tmpfs /tmp:mode=1777 "${env[@]}" \
     -v "$config:/config:ro" -v "$work/credentials:/etc/fleet:ro" --entrypoint sh "$image" -c "$script" 2>&1 |
     tee "$work/log"
   # fleetctl reports success for a file it skipped.

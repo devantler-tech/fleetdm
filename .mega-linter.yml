@@ -1,3 +1,4 @@
 ---
 FLAVOR_SUGGESTIONS: false
 BASH_SHFMT_ARGUMENTS: [-i, "2", -ci]
+REPOSITORY_TRIVY_ARGUMENTS: [--config-data, .trivy/data]

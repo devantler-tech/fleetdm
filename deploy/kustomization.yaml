@@ -2,6 +2,7 @@
 # What the platform applies. Each release publishes this directory as a signed artifact.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+namespace: fleetdm
 resources:
   - cron-job.yaml
 configMapGenerator:

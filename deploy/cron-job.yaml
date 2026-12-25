@@ -4,6 +4,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: fleet-config
+  namespace: fleetdm
 spec:
   schedule: "23 */6 * * *"
   concurrencyPolicy: Forbid
@@ -46,6 +47,9 @@ spec:
               env:
                 - name: HOME
                   value: /tmp
+                # fleetctl refuses to start for a user without a name.
+                - name: USER
+                  value: fleetctl
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
@@ -57,6 +61,7 @@ spec:
                   cpu: 20m
                   memory: 64Mi
                 limits:
+                  cpu: 500m
                   memory: 256Mi
               volumeMounts:
                 - name: config
