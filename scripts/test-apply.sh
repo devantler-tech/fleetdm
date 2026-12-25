@@ -51,7 +51,7 @@ server_env=(
   -e "FLEET_SERVER_PRIVATE_KEY=$(openssl rand -hex 16)"
 )
 docker run --rm --network "$id" "${server_env[@]}" "$fleet_image" fleet prepare db --no-prompt
-docker run -d --name "$id-fleet" --network "$id" --network-alias fleetdm-service -p 127.0.0.1::8080 "${server_env[@]}" "$fleet_image" >/dev/null
+docker run -d --name "$id-fleet" --network "$id" --network-alias fleetdm-service.fleetdm.svc.cluster.local -p 127.0.0.1::8080 "${server_env[@]}" "$fleet_image" >/dev/null
 url="http://$(docker port "$id-fleet" 8080/tcp)"
 wait_for fleet curl -fsS "$url/healthz"
 

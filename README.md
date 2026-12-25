@@ -52,8 +52,8 @@ The steps that cannot be declared in Git.
 In the Fleet UI, create an API-only user with the **Admin** role under **Settings > Users**, and copy
 its API token. See [Fleet docs: Create API-only user](https://fleetdm.com/docs/using-fleet/fleetctl-cli#create-api-only-user).
 
-Store it in the platform's OpenBao, in the record `apps/fleetdm/config` under `api-token`. The same
-record holds `enroll-secret`, the secret that devices enroll with.
+Store it in the platform's OpenBao, in the record `apps/fleetdm/config` under `api-token`. The
+platform generates the secret that devices enroll with.
 
 ### 2. Review the first dry run
 
@@ -62,8 +62,8 @@ changes nothing. List the runs and read the log of the newest successful one, ab
 delete:
 
 ```bash
-kubectl -n fleetdm get jobs --sort-by=.metadata.creationTimestamp
-kubectl -n fleetdm logs job/<name>
+kubectl -n fleet-config get jobs --sort-by=.metadata.creationTimestamp
+kubectl -n fleet-config logs job/<name>
 ```
 
 Compare the settings in the Fleet UI with [`default.yml`](deploy/config/default.yml) too, because the
