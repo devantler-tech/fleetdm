@@ -65,7 +65,7 @@ jobs:
       actions: read
     steps:
       - name: 📊 Evaluate job results
-        uses: devantler-tech/.github/actions/aggregate-job-checks@ec3f8c93253b92d0211a23b2e562c63824fff71e # v27.3.3
+        uses: devantler-tech/.github/actions/aggregate-job-checks@415f812a739b049e05022e58c90e6fe3f5e9ca47 # v28.5.1
         with:
           job-results: >-
             ${{ needs.desired-state.result }}
