@@ -41,7 +41,7 @@ EXTENSIONS=(
   brandonfowler.github-releases
   davidanson.vscode-markdownlint
   dbaeumer.vscode-eslint
-  devantler.ksail
+  devantler-tech.ksail-vscode
   docker.docker
   editorconfig.editorconfig
   github.codespaces
