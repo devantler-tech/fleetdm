@@ -18,7 +18,7 @@ jobs:
     name: MegaLinter
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@4aad542135e234b01cdc62d30ae3dbb1a3b764bf # v28.19.0
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@4cfb1f69f8e67a6cf34d4b9e852800066ec421fe # v28.22.5
     with:
       download-in-parallel: true # grype is the slowest check here, so the scan ends sooner
 
@@ -65,7 +65,7 @@ jobs:
       actions: read
     steps:
       - name: 📊 Evaluate job results
-        uses: devantler-tech/.github/actions/aggregate-job-checks@4aad542135e234b01cdc62d30ae3dbb1a3b764bf # v28.19.0
+        uses: devantler-tech/.github/actions/aggregate-job-checks@4cfb1f69f8e67a6cf34d4b9e852800066ec421fe # v28.22.5
         with:
           job-results: >-
             ${{ needs.desired-state.result }}
